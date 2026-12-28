@@ -9,7 +9,7 @@ import { useToast } from '../../components/toast'
 import { Button, FormError, PageHeader } from '../../components/ui'
 import { api } from '../../lib/api'
 import { bookErrors, bookValues } from '../../lib/bookForm'
-import { useCatalogRefresh, useEditable, useStaffBase, type ManagedBook } from '../../lib/catalog'
+import { useCatalogRefresh, useEditable, useStaffBase, type ManagedBook, type ReviewedBook } from '../../lib/catalog'
 import { parseInteger } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { useForm } from '../../lib/useForm'
@@ -17,7 +17,7 @@ import { useForm } from '../../lib/useForm'
 export function BookFormPage() {
   const { t } = useTranslation()
   const { id = '' } = useParams()
-  const book = useEditable<ManagedBook>(`/manage/books/${id}`)
+  const book = useEditable<ReviewedBook>(`/manage/books/${id}`)
   usePageTitle(t('manage.editBook'))
 
   if (book.isPending) return <PageLoader />
@@ -25,6 +25,7 @@ export function BookFormPage() {
   return (
     <>
       <PageHeader title={t('manage.editBook')} />
+      {book.data.hiddenReason && <section className="reason"><h2>{t('uploads.hiddenReason')}</h2>{book.data.hiddenReason}</section>}
       <div className="edit-layout">
         <CoverPanel book={book.data} />
         <BookForm key={id} book={book.data} />

@@ -107,10 +107,6 @@
     "popular": "Ən çox endirilənlər",
     "seeAll": "Hamısına bax"
   },
-  "soon": {
-    "title": "Bu rəf hələ yığılır",
-    "text": "“{{section}}” bölməsi növbəti mərhələlərdə açılacaq."
-  },
   "profile": {
     "title": "Profil",
     "lead": "Adın və şəklin rəylərinin və paylaşdığın kitabların yanında görünür.",
@@ -135,8 +131,7 @@
   },
   "admin": {
     "title": "Arxiv",
-    "lead": "Kitabxananın bütün idarəsi: məzmun, istifadəçilər və statistika.",
-    "statsSoon": "Statistika son mərhələdə burada görünəcək."
+    "lead": "Kitabxananın bütün idarəsi: məzmun, istifadəçilər və statistika."
   },
   "users": {
     "title": "İstifadəçilər",
@@ -245,7 +240,15 @@
     "book_not_pending": "Bu kitaba artıq baxılıb.",
     "book_not_editable": "Kitab təsdiqlənib, onu yalnız menecer dəyişə bilər.",
     "validation_rights_required": "Göndərmək üçün bunu təsdiqlə.",
-    "validation_author_name": "Müəllifin adını düzgün yaz."
+    "validation_author_name": "Müəllifin adını düzgün yaz.",
+    "review_not_found": "Rəy tapılmadı.",
+    "review_hidden": "Menecer bu rəyi gizlədib, onu dəyişmək olmur.",
+    "validation_rating_required": "Ulduzlardan birini seç.",
+    "report_not_found": "Şikayət tapılmadı.",
+    "report_already_sent": "Bu barədə şikayətin artıq göndərilib və hələ yoxlanılır.",
+    "report_already_closed": "Bu şikayətə artıq baxılıb.",
+    "book_not_published": "Yalnız saytda görünən kitabı gizlətmək olar.",
+    "book_not_hidden": "Bu kitab gizlədilməyib."
   },
   "image": {
     "hint": "JPG, PNG və ya WebP, maksimum 5 MB",
@@ -294,7 +297,13 @@
     "uploadedBy": "Paylaşan",
     "added": "Əlavə olunub",
     "notFoundTitle": "Kitab tapılmadı",
-    "notFoundText": "Kitab silinib və ya ünvan səhvdir."
+    "notFoundText": "Kitab silinib və ya ünvan səhvdir.",
+    "read": "Onlayn oxu",
+    "download": "Yüklə",
+    "favorite": "Sevimlilərə əlavə et",
+    "unfavorite": "Sevimlilərdən çıxar",
+    "report": "Şikayət et",
+    "backToBook": "Kitabın səhifəsinə qayıt"
   },
   "authors": {
     "title": "Müəlliflər",
@@ -444,5 +453,112 @@
     "previous": "Əvvəlki səhifə",
     "next": "Növbəti səhifə",
     "pageFailed": "Bu səhifə göstərilmədi. Başqa səhifəyə keç."
+  },
+  "favorites": {
+    "emptyTitle": "Sevimlilər rəfi boşdur",
+    "emptyText": "Kitabın səhifəsində ürək işarəsinə bas, kitab burada qalacaq."
+  },
+  "reviews": {
+    "title": "Rəylər",
+    "none": "Hələ qiymət verilməyib.",
+    "ratings_one": "{{count}} qiymət",
+    "ratings_other": "{{count}} qiymət",
+    "ratingOf": "5 ulduzdan {{rating}}",
+    "scoreOf": "{{rating}}, {{ratings}}",
+    "stars_one": "{{count}} ulduz",
+    "stars_other": "{{count}} ulduz",
+    "signIn": "Qiymət vermək və rəy yazmaq üçün daxil ol",
+    "mine": "Sənin rəyin",
+    "yourRating": "Kitaba qiymətin",
+    "yourText": "Rəyin",
+    "textHint": "Məcburi deyil. Yalnız qiymət də verə bilərsən.",
+    "publish": "Rəyi paylaş",
+    "saved": "Rəyin yadda saxlanıldı",
+    "deleted": "Rəyin silindi",
+    "deleteTitle": "Rəyi sil",
+    "deleteText": "Qiymətin və rəyin silinəcək. İstəsən, sonra yenisini yaza bilərsən.",
+    "hiddenByStaff": "Menecer bu rəyi gizlədib. Onu başqaları görmür və qiymətin sayılmır.",
+    "more": "Daha çox rəy",
+    "count_one": "{{count}} rəy",
+    "count_other": "{{count}} rəy",
+    "search": "Rəy, oxucu və ya kitab axtar",
+    "rating": "Qiymət",
+    "allRatings": "Bütün qiymətlər",
+    "visible": "Görünür",
+    "hidden": "Gizlədilib",
+    "nowHidden": "Rəy gizlədildi",
+    "nowVisible": "Rəy yenidən görünür",
+    "noText": "Mətnsiz qiymət",
+    "notFoundTitle": "Belə rəy tapılmadı",
+    "emptyTitle": "Hələ rəy yoxdur",
+    "emptyText": "Oxucular kitablara rəy yazanda burada görünəcək."
+  },
+  "reports": {
+    "dialogTitle": "Kitab haqqında şikayət",
+    "dialogText": "“{{name}}” kitabında problem varsa, yaz. Menecerlər yoxlayacaq.",
+    "type": "Növ",
+    "allTypes": "Bütün növlər",
+    "description": "Təsvir",
+    "descriptionHint": "Məsələn: hansı səhifə açılmır və ya hansı məlumat səhvdir.",
+    "send": "Şikayəti göndər",
+    "sent": "Şikayətin göndərildi, menecerlər yoxlayacaq",
+    "count_one": "{{count}} şikayət",
+    "count_other": "{{count}} şikayət",
+    "search": "Mətn, oxucu və ya kitab axtar",
+    "resolve": "Həll edildi",
+    "dismiss": "Əsassızdır",
+    "fixBook": "Məlumatı düzəlt",
+    "closeAsResolved": "Şikayət həll edildi",
+    "closeAsDismissed": "Şikayət əsassızdır",
+    "note": "Qeyd",
+    "noteHint": "Məcburi deyil. Onu yalnız menecerlər görür.",
+    "close": "Şikayəti bağla",
+    "closed": "Şikayət bağlandı",
+    "closedBy": "Bağlayan: {{name}}, {{date}}",
+    "notFoundTitle": "Belə şikayət tapılmadı",
+    "emptyTitle": "Şikayət yoxdur",
+    "emptyText": "Oxucular problem bildirəndə burada görünəcək."
+  },
+  "reportType": {
+    "Copyright": "Müəllif hüququ",
+    "WrongInfo": "Səhv məlumat",
+    "BrokenFile": "Açılmayan fayl"
+  },
+  "reportStatus": {
+    "Open": "Baxılmayıb",
+    "Resolved": "Həll edilib",
+    "Dismissed": "Əsassız sayılıb"
+  },
+  "visibility": {
+    "hide": "Gizlət",
+    "show": "Göstər",
+    "hideBook": "Kitabı gizlət",
+    "showBook": "Kitabı yenidən göstər",
+    "hideTitle": "Kitabı gizlət",
+    "reasonHint": "Kitab oxuculara görünməyəcək. Səbəbi onu yükləyən görəcək.",
+    "hidden": "“{{name}}” gizlədildi",
+    "shown": "“{{name}}” yenidən görünür",
+    "bookHidden": "Kitab gizlədilib"
+  },
+  "statistics": {
+    "totals": "Ümumi saylar",
+    "books": "Kitab",
+    "users": "İstifadəçi",
+    "downloads": "Endirmə",
+    "reviews": "Rəy",
+    "openReports": "Baxılmamış şikayət",
+    "authors": "Müəllif",
+    "favorites": "Sevimlilərə əlavə",
+    "hiddenBooks": "Gizlədilmiş kitab",
+    "blockedUsers": "Bloklanmış istifadəçi",
+    "storage": "PDF-lərin həcmi",
+    "activity": "Son 12 ay",
+    "activityHint": "Hər oxucunun bir kitabı ilk endirməsi sayılır.",
+    "newUsers": "Yeni istifadəçi",
+    "newBooks": "Yeni kitab",
+    "firstDownloads": "Endirmə",
+    "byCategory": "Kateqoriyalar üzrə kitablar",
+    "noDownloads": "Hələ heç bir kitab endirilməyib.",
+    "asTable": "Cədvəl kimi göstər"
   }
 }

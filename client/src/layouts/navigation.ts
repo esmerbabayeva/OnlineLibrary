@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import type { CSSProperties } from 'react'
+import type { StaffSummary } from '../lib/moderation'
 
 export interface NavItem {
   to: string
@@ -44,5 +45,7 @@ export const adminNav: NavItem[] = [
   { to: '/admin/users', label: 'nav.users', icon: UsersRound },
 ]
 
-export const withPendingCount = (items: NavItem[], count: number) =>
-  items.map((item) => (item.label === 'nav.pending' ? { ...item, count } : item))
+export function withCounts(items: NavItem[], { pendingBooks, openReports }: StaffSummary): NavItem[] {
+  const counts: Partial<Record<ParseKeys, number>> = { 'nav.pending': pendingBooks, 'nav.reports': openReports }
+  return items.map((item) => ({ ...item, count: counts[item.label] }))
+}

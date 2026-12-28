@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { HideBookDialog } from '../../components/HideBookDialog'
 import { SearchBox, Select } from '../../components/filters'
 import { Pagination } from '../../components/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/states'
@@ -13,7 +14,10 @@ import {
 } from '../../lib/catalog'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
+import { useUnhideBook } from '../../lib/moderation'
 import { useListParams } from '../../lib/useListParams'
+
+const HIDDEN = 'hidden'
 
 export function ManageBooksPage() {
   const { t } = useTranslation()
@@ -22,6 +26,7 @@ export function ManageBooksPage() {
   const { data: categories = [] } = useCategories()
   const books = useCatalogPage<ManagedBookListItem>(`/manage/books?${list.query}`)
   const [removed, setRemoved] = useState<ManagedBookListItem | null>(null)
+  const [hidden, setHidden] = useState<ManagedBookListItem | null>(null)
   const removal = useCatalogAction<ManagedBookListItem>(
     (book) => api(`/manage/books/${book.id}`, { method: 'DELETE' }),
     (book) => t('manage.deleted', { name: book.title }),
@@ -36,8 +41,9 @@ export function ManageBooksPage() {
         <SearchBox value={list.get('search')} label={t('books.search')} onSearch={list.search} />
         <Select label={t('books.category')} value={list.get('category')} onChange={(category) => list.change({ category })}
           options={[['', t('nav.allCategories')], ...categories.map((item): Option => [item.slug, nameOf(item)])]} />
-        <Select label={t('manage.status')} value={list.get('status')} onChange={(status) => list.change({ status })}
-          options={[['', t('manage.allStatuses')], ...BOOK_STATUSES.map((status): Option => [status, t(`bookStatus.${status}`)])]} />
+        <Select label={t('manage.status')} value={list.get('isHidden') ? HIDDEN : list.get('status')}
+          onChange={(status) => list.change(status === HIDDEN ? { status: '', isHidden: 'true' } : { status, isHidden: '' })}
+          options={[['', t('manage.allStatuses')], ...BOOK_STATUSES.map((status): Option => [status, t(`bookStatus.${status}`)]), [HIDDEN, t('bookStatus.hidden')]]} />
       </div>
 
       {books.isPending ? <SkeletonRows count={6} />
@@ -48,11 +54,12 @@ export function ManageBooksPage() {
             </EmptyState>
           ) : (
             <>
-              <BookTable books={books.data.items} isStale={books.isPlaceholderData} onDelete={setRemoved} />
+              <BookTable books={books.data.items} isStale={books.isPlaceholderData} onDelete={setRemoved} onHide={setHidden} />
               <Pagination page={books.data.page} totalPages={books.data.totalPages} onChange={(page) => list.change({ page: String(page) })} />
             </>
           )}
 
+      {hidden && <HideBookDialog book={hidden} onClose={() => setHidden(null)} />}
       {removed && (
         <ConfirmDialog danger title={t('manage.deleteBookTitle')} text={t('manage.deleteBookText', { name: removed.title })}
           action={t('common.delete')} pending={removal.isPending} onConfirm={() => removal.mutate(removed)} onClose={() => setRemoved(null)} />
@@ -61,12 +68,15 @@ export function ManageBooksPage() {
   )
 }
 
-interface TableProps { books: ManagedBookListItem[]; isStale: boolean; onDelete: (book: ManagedBookListItem) => void }
+type BookHandler = (book: ManagedBookListItem) => void
 
-function BookTable({ books, isStale, onDelete }: TableProps) {
+interface TableProps { books: ManagedBookListItem[]; isStale: boolean; onDelete: BookHandler; onHide: BookHandler }
+
+function BookTable({ books, isStale, onDelete, onHide }: TableProps) {
   const { t, i18n } = useTranslation()
   const nameOf = useNameOf()
   const base = useStaffBase()
+  const unhide = useUnhideBook()
   return (
     <table className="table" data-stale={isStale}>
       <thead>
@@ -90,6 +100,10 @@ function BookTable({ books, isStale, onDelete }: TableProps) {
             <td>
               <span className="row-actions">
                 <Link to={`${base}/books/${book.id}`} className="button button-quiet" aria-label={`${t('common.edit')}: ${book.title}`}>{t('common.edit')}</Link>
+                {book.isHidden && <Button variant="quiet" aria-label={`${t('visibility.show')}: ${book.title}`} onClick={() => unhide.mutate(book)}>{t('visibility.show')}</Button>}
+                {!book.isHidden && book.status === 'Approved' && (
+                  <Button variant="quiet" aria-label={`${t('visibility.hide')}: ${book.title}`} onClick={() => onHide(book)}>{t('visibility.hide')}</Button>
+                )}
                 <Button variant="quiet" aria-label={`${t('common.delete')}: ${book.title}`} onClick={() => onDelete(book)}>{t('common.delete')}</Button>
               </span>
             </td>

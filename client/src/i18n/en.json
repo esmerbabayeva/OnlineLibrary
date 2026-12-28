@@ -107,10 +107,6 @@
     "popular": "Most downloaded",
     "seeAll": "See all"
   },
-  "soon": {
-    "title": "This shelf is still being filled",
-    "text": "“{{section}}” opens in one of the next stages."
-  },
   "profile": {
     "title": "Profile",
     "lead": "Your name and photo appear next to your reviews and the books you share.",
@@ -135,8 +131,7 @@
   },
   "admin": {
     "title": "Archive",
-    "lead": "Everything that runs the library: content, users and statistics.",
-    "statsSoon": "Statistics will appear here in the last stage."
+    "lead": "Everything that runs the library: content, users and statistics."
   },
   "users": {
     "title": "Users",
@@ -245,7 +240,15 @@
     "book_not_pending": "This book has already been reviewed.",
     "book_not_editable": "The book is approved, only a manager can change it.",
     "validation_rights_required": "Confirm this to send the book.",
-    "validation_author_name": "Enter the author's name correctly."
+    "validation_author_name": "Enter the author's name correctly.",
+    "review_not_found": "The review was not found.",
+    "review_hidden": "A manager has hidden this review, so it cannot be changed.",
+    "validation_rating_required": "Choose a number of stars.",
+    "report_not_found": "The report was not found.",
+    "report_already_sent": "You have already reported this and it is still being checked.",
+    "report_already_closed": "This report has already been closed.",
+    "book_not_published": "Only a book that is visible on the site can be hidden.",
+    "book_not_hidden": "This book is not hidden."
   },
   "image": {
     "hint": "JPG, PNG or WebP, up to 5 MB",
@@ -294,7 +297,13 @@
     "uploadedBy": "Shared by",
     "added": "Added",
     "notFoundTitle": "Book not found",
-    "notFoundText": "It was removed or the address is wrong."
+    "notFoundText": "It was removed or the address is wrong.",
+    "read": "Read online",
+    "download": "Download",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "report": "Report",
+    "backToBook": "Back to the book page"
   },
   "authors": {
     "title": "Authors",
@@ -444,5 +453,112 @@
     "previous": "Previous page",
     "next": "Next page",
     "pageFailed": "This page could not be shown. Try another page."
+  },
+  "favorites": {
+    "emptyTitle": "Your favorites shelf is empty",
+    "emptyText": "Press the heart on a book page and the book will stay here."
+  },
+  "reviews": {
+    "title": "Reviews",
+    "none": "No ratings yet.",
+    "ratings_one": "{{count}} rating",
+    "ratings_other": "{{count}} ratings",
+    "ratingOf": "{{rating}} out of 5 stars",
+    "scoreOf": "{{rating}}, {{ratings}}",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "signIn": "Log in to rate this book and write a review",
+    "mine": "Your review",
+    "yourRating": "Your rating",
+    "yourText": "Your review",
+    "textHint": "Optional. A rating on its own is fine.",
+    "publish": "Post review",
+    "saved": "Your review was saved",
+    "deleted": "Your review was deleted",
+    "deleteTitle": "Delete review",
+    "deleteText": "Your rating and review will be deleted. You can write a new one later.",
+    "hiddenByStaff": "A manager has hidden this review. Others cannot see it and your rating is not counted.",
+    "more": "More reviews",
+    "count_one": "{{count}} review",
+    "count_other": "{{count}} reviews",
+    "search": "Search by review, reader or book",
+    "rating": "Rating",
+    "allRatings": "All ratings",
+    "visible": "Visible",
+    "hidden": "Hidden",
+    "nowHidden": "The review is now hidden",
+    "nowVisible": "The review is visible again",
+    "noText": "Rating without text",
+    "notFoundTitle": "No such review",
+    "emptyTitle": "No reviews yet",
+    "emptyText": "Reviews will appear here when readers write them."
+  },
+  "reports": {
+    "dialogTitle": "Report this book",
+    "dialogText": "Tell us what is wrong with “{{name}}”. The managers will check it.",
+    "type": "Type",
+    "allTypes": "All types",
+    "description": "Description",
+    "descriptionHint": "For example, which page does not open or which detail is wrong.",
+    "send": "Send report",
+    "sent": "Your report was sent. The managers will check it.",
+    "count_one": "{{count}} report",
+    "count_other": "{{count}} reports",
+    "search": "Search by text, reader or book",
+    "resolve": "Resolved",
+    "dismiss": "No grounds",
+    "fixBook": "Fix the details",
+    "closeAsResolved": "Mark as resolved",
+    "closeAsDismissed": "Close without grounds",
+    "note": "Note",
+    "noteHint": "Optional. Only managers see it.",
+    "close": "Close report",
+    "closed": "The report is closed",
+    "closedBy": "Closed by {{name}}, {{date}}",
+    "notFoundTitle": "No such report",
+    "emptyTitle": "No reports",
+    "emptyText": "Reports will appear here when readers send them."
+  },
+  "reportType": {
+    "Copyright": "Copyright",
+    "WrongInfo": "Wrong information",
+    "BrokenFile": "Broken file"
+  },
+  "reportStatus": {
+    "Open": "Open",
+    "Resolved": "Resolved",
+    "Dismissed": "No grounds"
+  },
+  "visibility": {
+    "hide": "Hide",
+    "show": "Show",
+    "hideBook": "Hide the book",
+    "showBook": "Show the book again",
+    "hideTitle": "Hide the book",
+    "reasonHint": "Readers will not see the book. Its uploader will see the reason.",
+    "hidden": "“{{name}}” is hidden",
+    "shown": "“{{name}}” is visible again",
+    "bookHidden": "Book is hidden"
+  },
+  "statistics": {
+    "totals": "Totals",
+    "books": "Books",
+    "users": "Users",
+    "downloads": "Downloads",
+    "reviews": "Reviews",
+    "openReports": "Open reports",
+    "authors": "Authors",
+    "favorites": "Added to favorites",
+    "hiddenBooks": "Hidden books",
+    "blockedUsers": "Blocked users",
+    "storage": "Size of all PDFs",
+    "activity": "Last 12 months",
+    "activityHint": "A download is counted when a reader takes a book for the first time.",
+    "newUsers": "New users",
+    "newBooks": "New books",
+    "firstDownloads": "Downloads",
+    "byCategory": "Books by category",
+    "noDownloads": "No book has been downloaded yet.",
+    "asTable": "Show as a table"
   }
 }

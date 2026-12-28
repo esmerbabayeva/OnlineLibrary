@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { Link, Outlet } from 'react-router'
 import { LanguageToggle, ThemeToggle } from '../components/Preferences'
 import { Shelf } from '../components/Shelf'
-import { useCategories, useNameOf, usePendingCount } from '../lib/catalog'
+import { useCategories, useNameOf } from '../lib/catalog'
 import { pastel } from '../lib/colors'
-import { adminNav, managerNav, readerNav, withPendingCount } from './navigation'
+import { useStaffSummary } from '../lib/moderation'
+import { adminNav, managerNav, readerNav, withCounts } from './navigation'
 import { Shell } from './Shell'
 
 const CATEGORIES_PATH = '/categories'
@@ -24,12 +25,12 @@ export function ReaderLayout() {
 
 export function ManagerLayout() {
   const { t } = useTranslation()
-  return <Shell variant="manager" items={withPendingCount(managerNav, usePendingCount())} heading={t('layout.manager')} sidebarFooter={<ReadingRoomLink />} />
+  return <Shell variant="manager" items={withCounts(managerNav, useStaffSummary())} heading={t('layout.manager')} sidebarFooter={<ReadingRoomLink />} />
 }
 
 export function AdminLayout() {
   const { t } = useTranslation()
-  return <Shell variant="admin" items={withPendingCount(adminNav, usePendingCount())} heading={t('layout.admin')} sidebarFooter={<ReadingRoomLink />} />
+  return <Shell variant="admin" items={withCounts(adminNav, useStaffSummary())} heading={t('layout.admin')} sidebarFooter={<ReadingRoomLink />} />
 }
 
 export function AuthLayout() {

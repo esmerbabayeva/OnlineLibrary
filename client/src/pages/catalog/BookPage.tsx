@@ -3,11 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '../../auth/AuthContext'
 import { BookCover } from '../../components/BookCover'
-import { EmptyState, ErrorState, PageLoader } from '../../components/states'
-import { ApiError } from '../../lib/api'
+import { BookMissing } from '../../components/BookMissing'
+import { PageLoader } from '../../components/states'
+import { Stars } from '../../components/Stars'
 import { useCatalog, useNameOf, type BookDetails } from '../../lib/catalog'
-import { formatDate, formatMegabytes, formatNumber } from '../../lib/format'
+import { formatDate, formatMegabytes, formatNumber, formatRating } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
+import { BookActions } from './BookActions'
+import { BookReviews } from './BookReviews'
 
 export function BookPage() {
   const { t } = useTranslation()
@@ -16,15 +19,13 @@ export function BookPage() {
   usePageTitle(book.data?.title ?? t('books.title'))
 
   if (book.isPending) return <PageLoader />
-  if (book.isError) {
-    if (!(book.error instanceof ApiError && book.error.status === 404)) return <ErrorState error={book.error} onRetry={() => book.refetch()} />
-    return (
-      <EmptyState title={t('book.notFoundTitle')} text={t('book.notFoundText')}>
-        <Link to="/books" className="button button-primary">{t('home.browse')}</Link>
-      </EmptyState>
-    )
-  }
-  return <BookView book={book.data} />
+  if (book.isError) return <BookMissing error={book.error} onRetry={() => book.refetch()} />
+  return (
+    <>
+      <BookView book={book.data} />
+      <BookReviews key={book.data.id} book={book.data} />
+    </>
+  )
 }
 
 function BookView({ book }: { book: BookDetails }) {
@@ -43,6 +44,13 @@ function BookView({ book }: { book: BookDetails }) {
             <span key={author.id}>{index > 0 && ', '}<Link to={`/authors/${author.slug}`}>{author.name}</Link></span>
           ))}
         </p>
+        {book.ratingCount > 0 && (
+          <a href="#reviews-title" className="book-score">
+            <Stars value={book.ratingAverage} />
+            {t('reviews.scoreOf', { rating: formatRating(book.ratingAverage, i18n.language), ratings: t('reviews.ratings', { count: book.ratingCount }) })}
+          </a>
+        )}
+        <BookActions key={book.id} book={book} />
         <p className="prose" lang={book.languageCode}>{book.description}</p>
         <dl className="facts">
           <Fact label={t('books.category')}><Link to={`/categories/${book.category.slug}`}>{nameOf(book.category)}</Link></Fact>

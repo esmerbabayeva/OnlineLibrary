@@ -89,6 +89,8 @@ export interface ManagedBook {
 export type ModerationAction = 'Submitted' | 'Approved' | 'Rejected' | 'Resubmitted' | 'Hidden' | 'Unhidden'
 
 export interface ReviewedBook extends ManagedBook {
+  isHidden: boolean
+  hiddenReason: string | null
   category: CategoryRef
   uploadedBy: string
   rightsConfirmedUtc: string
@@ -125,10 +127,6 @@ export function useCatalogPage<T>(path: string, enabled = true) {
     enabled,
   })
 }
-
-/** Only the number is needed, so the page holds one book. */
-export const usePendingCount = () =>
-  useCatalog<Paged<ManagedBookListItem>>('/manage/books?status=Pending&pageSize=1').data?.totalCount ?? 0
 
 export const useCategories = () => useCatalog<Category[]>('/categories')
 

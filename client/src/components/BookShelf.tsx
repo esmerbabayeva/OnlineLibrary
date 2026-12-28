@@ -3,10 +3,12 @@ import { Star } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import type { BookListItem } from '../lib/catalog'
+import { formatRating } from '../lib/format'
 import { BookCover } from './BookCover'
 
 /** Books stand on one continuous board and the one under the pointer steps forward. */
 export function BookShelf({ books, isStale = false }: { books: BookListItem[]; isStale?: boolean }) {
+  const { i18n } = useTranslation()
   return (
     <ul className="bookshelf" data-stale={isStale}>
       {books.map((book, index) => (
@@ -21,7 +23,7 @@ export function BookShelf({ books, isStale = false }: { books: BookListItem[]; i
             <span className="book-caption">
               <strong lang={book.languageCode}>{book.title}</strong>
               <span>{book.authors.map((author) => author.name).join(', ')}</span>
-              {book.ratingCount > 0 && <span className="book-rating"><Star size={15} aria-hidden />{book.ratingAverage.toFixed(1)}</span>}
+              {book.ratingCount > 0 && <span className="book-rating"><Star size={15} aria-hidden />{formatRating(book.ratingAverage, i18n.language)}</span>}
             </span>
           </Link>
         </li>

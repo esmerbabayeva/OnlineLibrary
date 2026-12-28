@@ -1,4 +1,3 @@
-import type { ParseKeys } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { EmptyState } from '../components/states'
@@ -32,12 +31,4 @@ export function CrashPage() {
       <Button onClick={() => location.reload()}>{t('crash.action')}</Button>
     </EmptyState>
   )
-}
-
-/** Holds the address of a section until its stage is built. */
-export function ComingSoonPage({ section }: { section: ParseKeys }) {
-  const { t } = useTranslation()
-  const name = t(section)
-  usePageTitle(String(name))
-  return <EmptyState title={t('soon.title')} text={t('soon.text', { section: name })} />
 }
