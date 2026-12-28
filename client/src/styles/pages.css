@@ -26,8 +26,8 @@
   text-decoration: none;
   transition: border-color 0.15s;
 }
-.section-index a:hover { border-color: var(--accent); }
-.section-index svg { flex: none; color: var(--accent); }
+.section-index a:hover { border-color: var(--accent-text); }
+.section-index svg { flex: none; color: var(--accent-text); }
 
 .photo-panel { display: flex; align-items: center; gap: 24px; }
 .photo-panel .actions { margin-top: 14px; }
@@ -38,7 +38,7 @@
 .choice label { position: relative; cursor: pointer; }
 .choice input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .choice span { display: grid; place-items: center; min-height: 44px; padding: 6px 20px; }
-.choice input:checked + span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.choice input:checked + span { background: var(--gradient); color: var(--on-accent); font-weight: 600; }
 .choice input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -4px; }
 
 /* Account pages: a library reader's card */
@@ -76,7 +76,7 @@
 }
 .reader-card h1 { font-size: 1.8rem; }
 .reader-card-lead { margin-top: 8px; padding-bottom: 20px; color: var(--ink-soft); }
-.reader-card form { padding-top: 24px; border-top: 2px solid var(--garnet); }
+.reader-card form { padding-top: 24px; border-top: 2px solid var(--accent); }
 .reader-card h1 + form, .reader-card h1 + p { margin-top: 20px; }
 .reader-card form > .button { width: 100%; }
 .reader-card-footer { margin-top: 24px; }

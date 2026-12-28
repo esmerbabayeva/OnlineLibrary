@@ -1,31 +1,64 @@
+/* Every colour of the site lives here. Other files only refer to these names. */
 :root {
   --font-title: 'Literata Variable', Georgia, serif;
   --font-body: 'Source Sans 3 Variable', 'Segoe UI', sans-serif;
 
-  --paper: #f7f2e4;
-  --page: #fffdf7;
+  /* Surfaces and text */
+  --paper: #fff7fb;
+  --page: #ffffff;
   --page-raised: #ffffff;
-  --ink: #22292e;
-  --ink-soft: #5f5b50;
-  --line: #ddd2ba;
-  --line-strong: #958a70;
-  --accent: #9b2c3a;
-  --accent-hover: #7f2230;
-  --on-accent: #fffaf0;
-  --accent-wash: #f3e0da;
-  --good: #2b6048;
-  --bad: #a32a22;
-  --focus: #1d5c86;
-  --shadow: 34 41 46;
+  --ink: #3b2a4a;
+  --ink-soft: #6b5a7d;
+  --line: #ecdff1;
+  --line-strong: #9580ab;
 
-  --garnet: #9b2c3a;
-  --pine: #2f5d50;
-  --amber: #d99a3c;
-  --sand: #cbb58a;
-  --slate: #56707f;
-  --spine-ink: #2d3a42;
-  --board: #8a5a34;
-  --board-edge: #6b4425;
+  /* Lilac, pink and peach. Pastels are fills: text on them is always dark. */
+  --accent: #c4a1f7;
+  --accent-2: #ff9ec7;
+  --accent-3: #ffc3a0;
+  --on-accent: #3b2a4a;
+  --accent-text: #7340bd;
+  --accent-wash: #f5ecff;
+  --gradient: linear-gradient(90deg, #c4a1f7, #ff9ec7);
+  --gradient-hover: linear-gradient(90deg, #b68cf2, #ff88ba);
+
+  /* States */
+  --good: #1f7552;
+  --bad: #b8265a;
+  --danger: #ff9aa8;
+  --danger-hover: #ff8496;
+  --focus: #7340bd;
+  --star: #ffb066;
+  --overlay: rgb(59 42 74 / 0.45);
+  --shadow: 89 58 122;
+
+  /* Shelves and books */
+  --board: #dcc6fb;
+  --board-edge: #bd99ee;
+  --cabinet: #eadcfc;
+  --leaf: #fbf1f8;
+  --leaf-edge: #dcc8e2;
+  --foil: rgb(255 255 255 / 0.75);
+
+  /* Admin sidebar */
+  --archive: #f6eeff;
+  --archive-line: #dfcdf8;
+  --archive-hover: #eadcfc;
+
+  /* One per category, in the order of the category list. Neighbours are far apart in hue. */
+  --on-pastel: #3b2a4a;
+  --pastel-1: #c4a1f7;
+  --pastel-2: #ffc3a0;
+  --pastel-3: #9bcbff;
+  --pastel-4: #ff9ec7;
+  --pastel-5: #94e3bd;
+  --pastel-6: #ffe08c;
+  --pastel-7: #a8b5ff;
+  --pastel-8: #ffaaa1;
+  --pastel-9: #8adee4;
+  --pastel-10: #e9a7ef;
+  --pastel-11: #c4e695;
+  --pastel-12: #ffca7a;
 
   --sidebar-wide: 256px;
   --sidebar-narrow: 72px;
@@ -34,29 +67,56 @@
 }
 
 :root[data-theme='dark'] {
-  --paper: #17120d;
-  --page: #211a13;
-  --page-raised: #2a2219;
-  --ink: #f0e6d3;
-  --ink-soft: #b8aa92;
-  --line: #3b3024;
-  --line-strong: #857660;
-  --accent: #e5a647;
-  --accent-hover: #f2ba63;
-  --on-accent: #22170a;
-  --accent-wash: #3a2a14;
-  --good: #8cc7a6;
-  --bad: #f0958a;
-  --focus: #8cc4ea;
-  --shadow: 0 0 0;
+  --paper: #0f172a;
+  --page: #1a2740;
+  --page-raised: #223250;
+  --ink: #eaf2ff;
+  --ink-soft: #a9bad8;
+  --line: #2d3f61;
+  --line-strong: #7389b1;
 
-  --garnet: #8b2e3a;
-  --pine: #2f5a4d;
-  --amber: #c98b35;
-  --sand: #a89268;
-  --slate: #4b6372;
-  --spine-ink: #44535d;
-  --board: #6b4425;
-  --board-edge: #4a2e18;
+  /* Sky blue, green and turquoise */
+  --accent: #8ec5ff;
+  --accent-2: #86e3b5;
+  --accent-3: #7fdde0;
+  --on-accent: #0f172a;
+  --accent-text: #8ec5ff;
+  --accent-wash: #263a5e;
+  --gradient: linear-gradient(90deg, #8ec5ff, #86e3b5);
+  --gradient-hover: linear-gradient(90deg, #a9d3ff, #a0ecc6);
+
+  --good: #86e3b5;
+  --bad: #ffa3b5;
+  --danger: #ffa3b5;
+  --danger-hover: #ffb8c6;
+  --focus: #7fdde0;
+  --star: #ffd08a;
+  --overlay: rgb(4 9 20 / 0.6);
+  --shadow: 0 4 14;
+
+  --board: #46689b;
+  --board-edge: #2f4a75;
+  --cabinet: #16213a;
+  --leaf: #dfe9f8;
+  --leaf-edge: #9fb3d1;
+  --foil: rgb(255 255 255 / 0.6);
+
+  --archive: #14203a;
+  --archive-line: #2d3f61;
+  --archive-hover: #21314f;
+
+  --on-pastel: #0f172a;
+  --pastel-1: #c1aafa;
+  --pastel-2: #ffbf9f;
+  --pastel-3: #8ec5ff;
+  --pastel-4: #f8a5ca;
+  --pastel-5: #86e3b5;
+  --pastel-6: #f8dc8c;
+  --pastel-7: #a6b4ff;
+  --pastel-8: #ffa8a0;
+  --pastel-9: #7fdde0;
+  --pastel-10: #e0a8ef;
+  --pastel-11: #c0e292;
+  --pastel-12: #ffc980;
   color-scheme: dark;
 }

@@ -9,6 +9,7 @@ import { Shelf } from '../components/Shelf'
 import { Button } from '../components/ui'
 import { useCatalog, useCategories, useNameOf, type BookListItem } from '../lib/catalog'
 import type { Paged } from '../lib/api'
+import { pastel } from '../lib/colors'
 import { usePageTitle } from '../lib/hooks'
 
 const SHELF_SIZE = 6
@@ -56,7 +57,6 @@ function HomeSearch() {
   )
 }
 
-const SPINE_COLORS = ['garnet', 'sand', 'pine', 'amber', 'ink', 'garnet', 'slate', 'pine', 'amber']
 const SPINE_HEIGHTS = [264, 238, 282, 250, 272, 232, 290, 246, 268]
 
 const SpineLink = motion.create(Link)
@@ -71,9 +71,9 @@ function CategoryShelf() {
   return (
     <nav className="shelf category-shelf" aria-label={t('nav.categories')}>
       <div className="shelf-books">
-        {categories.slice(0, SPINE_COLORS.length).map((category, index) => (
-          <SpineLink key={category.id} to={`/categories/${category.slug}`} className={`spine spine-${SPINE_COLORS[index]}`}
-            style={{ height: SPINE_HEIGHTS[index] }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+        {categories.slice(0, SPINE_HEIGHTS.length).map((category, index) => (
+          <SpineLink key={category.id} to={`/categories/${category.slug}`} className="spine"
+            style={{ ...pastel(index), height: SPINE_HEIGHTS[index] }} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.045, type: 'spring', stiffness: 260, damping: 24 }}
             whileHover={{ y: -14, transition: { type: 'spring', stiffness: 400, damping: 18 } }}>
             <span>{nameOf(category)}</span>

@@ -11,6 +11,7 @@ import { Button, Field, FormError, PageHeader } from '../../components/ui'
 import { api } from '../../lib/api'
 import { useCatalogAction, useCatalogRefresh, useCategories, useNameOf, type Category } from '../../lib/catalog'
 import { parseInteger } from '../../lib/format'
+import { pastel } from '../../lib/colors'
 import { usePageTitle } from '../../lib/hooks'
 import { useForm } from '../../lib/useForm'
 
@@ -63,9 +64,9 @@ function CategoryTable({ categories, onEdit, onDelete }: TableProps) {
         </tr>
       </thead>
       <tbody>
-        {categories.map((category) => (
+        {categories.map((category, index) => (
           <tr key={category.id}>
-            <td><span className="person"><CategoryIcon name={category.icon} /><strong>{category.nameAz}</strong></span></td>
+            <td><span className="person" style={pastel(index)}><CategoryIcon name={category.icon} /><strong>{category.nameAz}</strong></span></td>
             <td data-label={t('manage.nameEn')}>{category.nameEn}</td>
             <td data-label={t('manage.order')}>{category.sortOrder}</td>
             <td data-label={t('books.title')}>{category.bookCount}</td>

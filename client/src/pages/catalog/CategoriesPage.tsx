@@ -1,9 +1,11 @@
+import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { CategoryIcon } from '../../components/CategoryIcon'
 import { EmptyState, ErrorState, PageLoader } from '../../components/states'
 import { PageHeader } from '../../components/ui'
 import { useCategories, useNameOf, type Category } from '../../lib/catalog'
+import { pastel } from '../../lib/colors'
 import { usePageTitle } from '../../lib/hooks'
 
 export function CategoriesPage() {
@@ -17,18 +19,18 @@ export function CategoriesPage() {
       {categories.isPending ? <PageLoader />
         : categories.isError ? <ErrorState error={categories.error} onRetry={() => categories.refetch()} />
           : categories.data.length === 0 ? <EmptyState title={t('categories.emptyTitle')} text={t('categories.emptyText')} />
-            : <ul className="drawers">{categories.data.map((category) => <Drawer key={category.id} category={category} />)}</ul>}
+            : <ul className="drawers">{categories.data.map((category, index) => <Drawer key={category.id} category={category} color={pastel(index)} />)}</ul>}
     </>
   )
 }
 
 /** One drawer of a card catalogue. */
-function Drawer({ category }: { category: Category }) {
+function Drawer({ category, color }: { category: Category; color: CSSProperties }) {
   const { t } = useTranslation()
   const nameOf = useNameOf()
   return (
     <li>
-      <Link to={`/categories/${category.slug}`} className="drawer">
+      <Link to={`/categories/${category.slug}`} className="drawer" style={color}>
         <span className="drawer-label">
           <CategoryIcon name={category.icon} />
           <strong>{nameOf(category)}</strong>

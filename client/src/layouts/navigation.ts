@@ -3,6 +3,7 @@ import {
   UsersRound, BookUp, type LucideIcon,
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
+import type { CSSProperties } from 'react'
 
 export interface NavItem {
   to: string
@@ -10,7 +11,7 @@ export interface NavItem {
   icon: LucideIcon
   end?: boolean
   /** Ready-made texts, because category names come from the database. */
-  children?: { to: string; text: string }[]
+  children?: { to: string; text: string; color?: CSSProperties }[]
 }
 
 export const readerNav: NavItem[] = [

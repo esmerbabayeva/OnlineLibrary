@@ -218,7 +218,7 @@ Hər interfeysin öz layout-u və sidebar-ı var. Menecer və Admin eyni işi g�
 **Dizayn**
 
 - **Rəf:** kitablar taxta rəf xəttinin üstündə dayanır, üzərinə gələndə qabıq yüngülcə önə çıxır.
-- **Rənglər:** light rejimdə krem kağız və tünd mürəkkəb; dark rejimdə tünd qəhvəyi-qara fon və kəhrəba vurğu.
+- **Rənglər:** light rejimdə çəhrayı-ağ fon, lila, çəhrayı və şaftalı; dark rejimdə tünd göy fon, pastel göy, yaşıl və firuzəyi. Pastel fonun üstündə mətn həmişə tünddür, hər kateqoriyanın öz rəngi var. Bütün rənglər `client/src/styles/tokens.css` faylındadır.
 - **Şriftlər:** başlıqda serif, mətndə sans-serif. Seçimdən əvvəl Ə ə İ ı Ğ ğ Ş ş hərfləri yoxlanır, şriftlər saytın özündən yüklənir.
 - **Rol fərqi:** istifadəçi hissəsi oxu zalı, menecer hissəsi redaktor masası, admin hissəsi arxiv kataloqu ovqatındadır.
 - **Animasiya:** yalnız `transform` və `opacity`; sistemdə "animasiyanı azalt" seçilibsə, söndürülür.

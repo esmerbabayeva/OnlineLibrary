@@ -21,14 +21,14 @@ public static class EmailTemplates
     private static string Render(Text text, string link) => $"""
         <!doctype html>
         <html><head><meta charset="utf-8"></head>
-        <body style="margin:0;padding:32px;background:#f6f1e4;color:#1f2a30;font-family:Georgia,serif">
-          <div style="max-width:520px;margin:auto;background:#fffdf7;padding:32px;border-left:6px solid #9b2c3a">
+        <body style="margin:0;padding:32px;background:#fff7fb;color:#3b2a4a;font-family:Georgia,serif">
+          <div style="max-width:520px;margin:auto;background:#ffffff;padding:32px;border-left:6px solid #c4a1f7">
             <h1 style="font-size:22px;margin:0 0 16px">{Encode(text.Greeting)}</h1>
             <p style="font-size:16px;line-height:1.6">{Encode(text.Body)}</p>
             <p style="margin:28px 0">
-              <a href="{Encode(link)}" style="background:#9b2c3a;color:#fff;padding:12px 20px;text-decoration:none">{Encode(text.Button)}</a>
+              <a href="{Encode(link)}" style="background:#c4a1f7;color:#3b2a4a;padding:12px 20px;text-decoration:none">{Encode(text.Button)}</a>
             </p>
-            <p style="font-size:14px;color:#5b6468">{Encode(text.Footer)}</p>
+            <p style="font-size:14px;color:#6b5a7d">{Encode(text.Footer)}</p>
           </div>
         </body></html>
         """;

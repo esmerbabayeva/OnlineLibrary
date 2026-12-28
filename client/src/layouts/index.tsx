@@ -4,6 +4,7 @@ import { Link, Outlet } from 'react-router'
 import { LanguageToggle, ThemeToggle } from '../components/Preferences'
 import { Shelf } from '../components/Shelf'
 import { useCategories, useNameOf } from '../lib/catalog'
+import { pastel } from '../lib/colors'
 import { adminNav, managerNav, readerNav } from './navigation'
 import { Shell } from './Shell'
 
@@ -15,7 +16,7 @@ export function ReaderLayout() {
   const { data: categories = [] } = useCategories()
   const submenu = [
     { to: CATEGORIES_PATH, text: t('nav.allCategories') },
-    ...categories.map((category) => ({ to: `${CATEGORIES_PATH}/${category.slug}`, text: nameOf(category) })),
+    ...categories.map((category, index) => ({ to: `${CATEGORIES_PATH}/${category.slug}`, text: nameOf(category), color: pastel(index) })),
   ]
   const items = readerNav.map((item) => (item.to === CATEGORIES_PATH ? { ...item, children: submenu } : item))
   return <Shell variant="reader" items={items} />
