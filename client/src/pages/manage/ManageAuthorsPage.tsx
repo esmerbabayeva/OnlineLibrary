@@ -80,7 +80,10 @@ function AuthorTable({ authors, isStale, onDelete }: TableProps) {
             <td>
               <span className="person">
                 <Portrait author={author} size={38} />
-                <span><strong>{author.fullName}</strong><small>{formatRange(year(author.birthYear), year(author.deathYear))}</small></span>
+                <span>
+                  <strong>{author.fullName}</strong>
+                  <small>{author.isApproved ? formatRange(year(author.birthYear), year(author.deathYear)) : t('manage.authorWaits')}</small>
+                </span>
               </span>
             </td>
             <td data-label={t('manage.country')}>{author.countryCode ? countryName(author.countryCode, i18n.language) : '–'}</td>

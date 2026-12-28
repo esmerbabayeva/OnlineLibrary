@@ -92,6 +92,7 @@ function SidebarItem({ item, variant, isCollapsed, onExpand }: ItemProps) {
       {isActive && <motion.span layoutId={`marker-${variant}`} className="nav-marker" transition={{ type: 'spring', stiffness: 420, damping: 36 }} />}
       <Icon size={20} aria-hidden />
       <span className="sidebar-text">{label}</span>
+      {!!item.count && <span className="nav-count">{item.count > 99 ? '99+' : item.count}</span>}
     </>
   )
 

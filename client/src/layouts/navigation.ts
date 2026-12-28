@@ -10,6 +10,8 @@ export interface NavItem {
   label: ParseKeys
   icon: LucideIcon
   end?: boolean
+  /** Work that waits in this section. */
+  count?: number
   /** Ready-made texts, because category names come from the database. */
   children?: { to: string; text: string; color?: CSSProperties }[]
 }
@@ -41,3 +43,6 @@ export const adminNav: NavItem[] = [
   ...staffNav('/admin'),
   { to: '/admin/users', label: 'nav.users', icon: UsersRound },
 ]
+
+export const withPendingCount = (items: NavItem[], count: number) =>
+  items.map((item) => (item.label === 'nav.pending' ? { ...item, count } : item))

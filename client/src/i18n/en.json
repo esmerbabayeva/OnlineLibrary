@@ -17,7 +17,8 @@
     "hidePassword": "Hide password",
     "clearFilters": "Clear filters",
     "edit": "Edit",
-    "delete": "Delete"
+    "delete": "Delete",
+    "choose": "Choose"
   },
   "theme": {
     "label": "Theme",
@@ -129,7 +130,7 @@
   },
   "manager": {
     "title": "Editor's desk",
-    "lead": "Pending books, reviews and reports will gather here.",
+    "lead": "Review pending books and manage books and authors.",
     "sections": "Sections"
   },
   "admin": {
@@ -234,7 +235,17 @@
     "validation_death_before_birth": "The date of death cannot be before the date of birth.",
     "validation_year": "The year must be between 1 and the current year.",
     "validation_author_required": "Choose at least one author.",
-    "validation_too_many_authors": "You can choose up to 10 authors."
+    "validation_too_many_authors": "You can choose up to 10 authors.",
+    "file_pdf_required": "Choose a PDF file.",
+    "file_pdf_too_large": "The PDF is larger than 50 MB.",
+    "file_pdf_invalid": "This file is not a PDF.",
+    "file_pdf_damaged": "The PDF is damaged and cannot be opened.",
+    "file_pdf_encrypted": "The PDF is protected by a password. Choose a file without one.",
+    "book_cover_required": "Choose an image for the cover.",
+    "book_not_pending": "This book has already been reviewed.",
+    "book_not_editable": "The book is approved, only a manager can change it.",
+    "validation_rights_required": "Confirm this to send the book.",
+    "validation_author_name": "Enter the author's name correctly."
   },
   "image": {
     "hint": "JPG, PNG or WebP, up to 5 MB",
@@ -361,6 +372,77 @@
     "orderHint": "From 0 to 999, lower numbers come first",
     "icon": "Icon",
     "deleteCategoryTitle": "Delete category",
-    "deleteCategoryText": "The category “{{name}}” will be deleted."
+    "deleteCategoryText": "The category “{{name}}” will be deleted.",
+    "authorWaits": "Waits for approval with the book"
+  },
+  "upload": {
+    "lead": "Add the PDF and describe the book. Everyone will see it once it is approved.",
+    "pdf": "PDF file",
+    "drop": "Drop the PDF here",
+    "choose": "or click to choose, up to 50 MB",
+    "reading": "Reading the file…",
+    "currentPdf": "Current PDF",
+    "changePdf": "Choose another PDF",
+    "facts": "{{pages}} pages, {{size}}",
+    "coverLater": "The cover will come from the first page of the PDF",
+    "coverFromPdf": "The cover is the first page of the PDF",
+    "useFirstPage": "Use the first page",
+    "authorsHint": "If the author is not listed, type the name and add it as a new author.",
+    "suggestAuthor": "Add “{{name}}” as a new author",
+    "newAuthor": "new",
+    "rights": "I have the right to share this book and do not violate copyright.",
+    "submit": "Send for review",
+    "resubmit": "Send for review again",
+    "sending": "Sending: {{percent}}%",
+    "sendingLabel": "File upload",
+    "checking": "The server is checking the file…",
+    "sent": "“{{name}}” was sent for review"
+  },
+  "uploads": {
+    "emptyTitle": "You have not uploaded a book yet",
+    "emptyText": "Send a PDF you have the right to share. Everyone can read it once it is approved.",
+    "view": "View PDF",
+    "openPage": "Book page",
+    "correct": "Correct and send again",
+    "rejectionReason": "Reason for rejection:",
+    "hiddenReason": "Reason for hiding:",
+    "editTitle": "Correct your upload",
+    "closedTitle": "This book is already approved",
+    "closedText": "Only a manager can change an approved book.",
+    "deleteTitle": "Delete upload",
+    "deleteText": "“{{name}}” and its PDF file will be deleted. This cannot be undone."
+  },
+  "review": {
+    "emptyTitle": "No pending books",
+    "emptyText": "New books sent by readers will appear here.",
+    "sentBy": "{{name}}, {{date}}",
+    "open": "Review",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "“{{name}}” was approved",
+    "rejected": "“{{name}}” was rejected",
+    "editFirst": "Edit the details first",
+    "decided": "This book has already been reviewed.",
+    "outdated": "The book has changed. The new version is open, please look again.",
+    "rejectTitle": "Reject book",
+    "reason": "Reason",
+    "reasonHint": "The uploader will see this and can correct the book and send it again.",
+    "newAuthors": "New author",
+    "rightsConfirmed": "Rights confirmed",
+    "history": "History"
+  },
+  "moderation": {
+    "Submitted": "Sent",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+    "Resubmitted": "Sent again",
+    "Hidden": "Hidden",
+    "Unhidden": "Shown again"
+  },
+  "pdf": {
+    "page": "Page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "pageFailed": "This page could not be shown. Try another page."
   }
 }

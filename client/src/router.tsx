@@ -16,7 +16,8 @@ const soon = (path: string, section: ParseKeys): RouteObject => ({ path, element
 const lazyPage = (path: string, load: () => Promise<ComponentType>): RouteObject => ({ path, lazy: async () => ({ Component: await load() }) })
 
 const staffSections = (): RouteObject[] => [
-  soon('pending', 'nav.pending'),
+  lazyPage('pending', async () => (await import('./pages/manage/PendingPage')).PendingPage),
+  lazyPage('pending/:id', async () => (await import('./pages/manage/ReviewPage')).ReviewPage),
   lazyPage('books', async () => (await import('./pages/manage/ManageBooksPage')).ManageBooksPage),
   lazyPage('books/:id', async () => (await import('./pages/manage/BookFormPage')).BookFormPage),
   lazyPage('authors', async () => (await import('./pages/manage/ManageAuthorsPage')).ManageAuthorsPage),
@@ -84,8 +85,9 @@ export const router = createBrowserRouter([
             element: <RequireAuth />,
             children: [
               soon('favorites', 'nav.favorites'),
-              soon('upload', 'nav.upload'),
-              soon('my-uploads', 'nav.myUploads'),
+              lazyPage('upload', async () => (await import('./pages/uploads/UploadPages')).UploadPage),
+              lazyPage('my-uploads', async () => (await import('./pages/uploads/MyUploadsPage')).MyUploadsPage),
+              lazyPage('my-uploads/:id', async () => (await import('./pages/uploads/UploadPages')).EditUploadPage),
               lazyPage('profile', async () => (await import('./pages/account/ProfilePage')).ProfilePage),
             ],
           },

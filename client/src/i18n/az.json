@@ -17,7 +17,8 @@
     "hidePassword": "Şifrəni gizlət",
     "clearFilters": "Filtrləri təmizlə",
     "edit": "Redaktə et",
-    "delete": "Sil"
+    "delete": "Sil",
+    "choose": "Seç"
   },
   "theme": {
     "label": "Mövzu",
@@ -129,7 +130,7 @@
   },
   "manager": {
     "title": "Redaktor masası",
-    "lead": "Gözləyən kitablar, rəylər və şikayətlər burada toplanacaq.",
+    "lead": "Gözləyən kitabları yoxla, kitabları və müəllifləri idarə et.",
     "sections": "Bölmələr"
   },
   "admin": {
@@ -234,7 +235,17 @@
     "validation_death_before_birth": "Ölüm tarixi doğum tarixindən əvvəl ola bilməz.",
     "validation_year": "İl 1 ilə cari il arasında olmalıdır.",
     "validation_author_required": "Ən azı bir müəllif seç.",
-    "validation_too_many_authors": "Ən çoxu 10 müəllif seçmək olar."
+    "validation_too_many_authors": "Ən çoxu 10 müəllif seçmək olar.",
+    "file_pdf_required": "PDF faylını seç.",
+    "file_pdf_too_large": "PDF 50 MB-dan böyükdür.",
+    "file_pdf_invalid": "Bu fayl PDF deyil.",
+    "file_pdf_damaged": "PDF xarabdır və açılmır.",
+    "file_pdf_encrypted": "PDF şifrə ilə bağlıdır. Şifrəsiz fayl seç.",
+    "book_cover_required": "Üz qabığı üçün şəkil seç.",
+    "book_not_pending": "Bu kitaba artıq baxılıb.",
+    "book_not_editable": "Kitab təsdiqlənib, onu yalnız menecer dəyişə bilər.",
+    "validation_rights_required": "Göndərmək üçün bunu təsdiqlə.",
+    "validation_author_name": "Müəllifin adını düzgün yaz."
   },
   "image": {
     "hint": "JPG, PNG və ya WebP, maksimum 5 MB",
@@ -361,6 +372,77 @@
     "orderHint": "0 ilə 999 arasında, kiçik nömrə əvvəl gəlir",
     "icon": "İkon",
     "deleteCategoryTitle": "Kateqoriyanı sil",
-    "deleteCategoryText": "“{{name}}” kateqoriyası silinəcək."
+    "deleteCategoryText": "“{{name}}” kateqoriyası silinəcək.",
+    "authorWaits": "Kitabla birlikdə təsdiq gözləyir"
+  },
+  "upload": {
+    "lead": "PDF-i əlavə et və kitab haqqında məlumatı doldur. Təsdiqdən sonra kitab hamıya görünəcək.",
+    "pdf": "PDF faylı",
+    "drop": "PDF-i bura burax",
+    "choose": "və ya klikləyib seç, ən çoxu 50 MB",
+    "reading": "Fayl oxunur…",
+    "currentPdf": "Hazırkı PDF",
+    "changePdf": "Başqa PDF seç",
+    "facts": "{{pages}} səhifə, {{size}}",
+    "coverLater": "PDF seçəndə qabıq birinci səhifədən yaranacaq",
+    "coverFromPdf": "Qabıq PDF-in birinci səhifəsidir",
+    "useFirstPage": "Birinci səhifəni götür",
+    "authorsHint": "Müəllif siyahıda yoxdursa, adını yaz və yeni müəllif kimi əlavə et.",
+    "suggestAuthor": "“{{name}}” adını yeni müəllif kimi əlavə et",
+    "newAuthor": "yeni",
+    "rights": "Bu kitabı paylaşmaq hüququm var və müəllif hüquqlarını pozmuram.",
+    "submit": "Yoxlamaya göndər",
+    "resubmit": "Yenidən yoxlamaya göndər",
+    "sending": "Göndərilir: {{percent}}%",
+    "sendingLabel": "Faylın göndərilməsi",
+    "checking": "Fayl serverdə yoxlanılır…",
+    "sent": "“{{name}}” yoxlamaya göndərildi"
+  },
+  "uploads": {
+    "emptyTitle": "Hələ kitab yükləməmisən",
+    "emptyText": "Paylaşmaq hüququn olan PDF kitabı göndər, təsdiqdən sonra hamı oxuya biləcək.",
+    "view": "PDF-ə bax",
+    "openPage": "Kitabın səhifəsi",
+    "correct": "Düzəlt və yenidən göndər",
+    "rejectionReason": "Rədd səbəbi:",
+    "hiddenReason": "Gizlədilmə səbəbi:",
+    "editTitle": "Yüklənmiş kitabı düzəlt",
+    "closedTitle": "Kitab artıq təsdiqlənib",
+    "closedText": "Təsdiqlənmiş kitabı yalnız menecer dəyişə bilər.",
+    "deleteTitle": "Yüklənmiş kitabı sil",
+    "deleteText": "“{{name}}” və onun PDF faylı silinəcək. Bunu geri qaytarmaq olmur."
+  },
+  "review": {
+    "emptyTitle": "Gözləyən kitab yoxdur",
+    "emptyText": "Oxucular yeni kitab göndərəndə burada görünəcək.",
+    "sentBy": "{{name}}, {{date}}",
+    "open": "Yoxla",
+    "approve": "Təsdiqlə",
+    "reject": "Rədd et",
+    "approved": "“{{name}}” təsdiqləndi",
+    "rejected": "“{{name}}” rədd edildi",
+    "editFirst": "Əvvəlcə məlumatı düzəlt",
+    "decided": "Bu kitaba artıq baxılıb.",
+    "outdated": "Kitab bu arada dəyişib. Yeni halı açıldı, yenidən bax.",
+    "rejectTitle": "Kitabı rədd et",
+    "reason": "Səbəb",
+    "reasonHint": "Kitabı yükləyən bunu görəcək və düzəldib yenidən göndərə biləcək.",
+    "newAuthors": "Yeni müəllif",
+    "rightsConfirmed": "Hüquq təsdiqi",
+    "history": "Tarixçə"
+  },
+  "moderation": {
+    "Submitted": "Göndərildi",
+    "Approved": "Təsdiqləndi",
+    "Rejected": "Rədd edildi",
+    "Resubmitted": "Yenidən göndərildi",
+    "Hidden": "Gizlədildi",
+    "Unhidden": "Yenidən göstərildi"
+  },
+  "pdf": {
+    "page": "Səhifə",
+    "previous": "Əvvəlki səhifə",
+    "next": "Növbəti səhifə",
+    "pageFailed": "Bu səhifə göstərilmədi. Başqa səhifəyə keç."
   }
 }

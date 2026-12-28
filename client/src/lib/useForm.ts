@@ -1,17 +1,25 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { ApiError, errorCode } from './api'
 
-type Errors<T> = Partial<Record<keyof T, string>>
+export type FormErrors<T> = Partial<Record<keyof T, string>>
+
+type FieldEvent = ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+
+/** The part of a form that a group of its fields needs. */
+export interface FormFields<Name extends string> {
+  field: (name: Name) => { name: string; value: string; error?: string; onChange: (event: FieldEvent) => void }
+  setValue: (name: Name, value: string) => void
+}
 
 /** Holds error codes, not texts, so messages follow a language change. */
 export function useForm<T extends Record<string, string>>(
   initial: T,
   submit: (values: T, reset: () => void) => Promise<void>,
-  validate?: (values: T) => Errors<T>,
+  validate?: (values: T) => FormErrors<T>,
   optional: (keyof T)[] = [],
 ) {
   const [values, setValues] = useState(initial)
-  const [errors, setErrors] = useState<Errors<T>>({})
+  const [errors, setErrors] = useState<FormErrors<T>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
 
@@ -26,14 +34,14 @@ export function useForm<T extends Record<string, string>>(
     name,
     value: values[name],
     error: errors[name],
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setValue(name, event.target.value),
+    onChange: (event: FieldEvent) => setValue(name, event.target.value),
   })
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (pending) return
     const form = event.currentTarget
-    const fail = (next: Errors<T>) => {
+    const fail = (next: FormErrors<T>) => {
       setErrors(next)
       const first = Object.keys(values).find((name) => next[name])
       if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
@@ -49,7 +57,7 @@ export function useForm<T extends Record<string, string>>(
     } catch (error) {
       const fields = error instanceof ApiError ? error.fields : {}
       const known = Object.keys(fields).filter((name) => name in values)
-      if (known.length > 0) fail(Object.fromEntries(known.map((name) => [name, fields[name][0]])) as Errors<T>)
+      if (known.length > 0) fail(Object.fromEntries(known.map((name) => [name, fields[name][0]])) as FormErrors<T>)
       else setFormError(errorCode(error))
     } finally {
       setPending(false)
@@ -59,9 +67,9 @@ export function useForm<T extends Record<string, string>>(
   return { values, field, setValue, formError, pending, onSubmit }
 }
 
-function missing<T extends Record<string, string>>(values: T, optional: (keyof T)[]): Errors<T> {
+function missing<T extends Record<string, string>>(values: T, optional: (keyof T)[]): FormErrors<T> {
   const empty = Object.entries(values).filter(([name, value]) => !value.trim() && !optional.includes(name))
-  return Object.fromEntries(empty.map(([name]) => [name, 'validation.required'])) as Errors<T>
+  return Object.fromEntries(empty.map(([name]) => [name, 'validation.required'])) as FormErrors<T>
 }
 
 export const mismatch = (first: string, second: string) =>

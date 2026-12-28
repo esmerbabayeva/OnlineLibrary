@@ -19,10 +19,11 @@ export interface AuthorListItem {
   countryCode: string | null
   birthYear: number | null
   deathYear: number | null
+  isApproved: boolean
   bookCount: number
 }
 
-export interface Author extends AuthorListItem {
+export interface Author extends Omit<AuthorListItem, 'isApproved'> {
   bioAz: string | null
   bioEn: string | null
   birthMonth: number | null
@@ -57,24 +58,53 @@ export interface BookDetails extends BookListItem {
   approvedUtc: string
 }
 
-export type BookStatus = 'Pending' | 'Approved' | 'Rejected'
+export const BOOK_STATUSES = ['Pending', 'Approved', 'Rejected'] as const
+export type BookStatus = (typeof BOOK_STATUSES)[number]
 
 export interface ManagedBookListItem extends Pick<BookListItem, 'id' | 'slug' | 'title' | 'authors' | 'coverKey' | 'category'> {
   status: BookStatus
   isHidden: boolean
+  uploadedBy: string
   createdUtc: string
 }
+
+/** An author without an id is a new name typed by the uploader. */
+export interface PickedAuthor { id?: string; name: string; isApproved?: boolean }
 
 export interface ManagedBook {
   id: string
   title: string
   description: string
-  authors: AuthorRef[]
+  authors: PickedAuthor[]
   coverKey: string
   categoryId: string
   languageCode: BookLanguage
   publishedYear: number | null
+  pageCount: number
+  pdfSizeBytes: number
+  status: BookStatus
   rowVersion: string
+}
+
+export type ModerationAction = 'Submitted' | 'Approved' | 'Rejected' | 'Resubmitted' | 'Hidden' | 'Unhidden'
+
+export interface ReviewedBook extends ManagedBook {
+  category: CategoryRef
+  uploadedBy: string
+  rightsConfirmedUtc: string
+  createdUtc: string
+  history: { action: ModerationAction; actor: string; reason: string | null; createdUtc: string }[]
+}
+
+export interface UploadDetails extends ManagedBook { rejectionReason: string | null }
+
+export interface UploadListItem extends Pick<BookListItem, 'id' | 'slug' | 'title' | 'coverKey' | 'category'> {
+  authors: PickedAuthor[]
+  status: BookStatus
+  rejectionReason: string | null
+  isHidden: boolean
+  hiddenReason: string | null
+  createdUtc: string
 }
 
 export interface BookFilters { languages: BookLanguage[]; minYear: number | null; maxYear: number | null }
@@ -95,6 +125,10 @@ export function useCatalogPage<T>(path: string, enabled = true) {
     enabled,
   })
 }
+
+/** Only the number is needed, so the page holds one book. */
+export const usePendingCount = () =>
+  useCatalog<Paged<ManagedBookListItem>>('/manage/books?status=Pending&pageSize=1').data?.totalCount ?? 0
 
 export const useCategories = () => useCatalog<Category[]>('/categories')
 

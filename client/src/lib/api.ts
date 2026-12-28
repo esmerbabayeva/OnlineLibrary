@@ -40,6 +40,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  /** Reports the sent share of a large upload, from 0 to 1. */
+  onProgress?: (share: number) => void
 }
 
 const BASE = '/api/v1'
@@ -56,12 +58,13 @@ export function setSessionLostHandler(handler: () => void) {
   onSessionLost = handler
 }
 
-async function send(path: string, { method = 'GET', body, signal }: RequestOptions): Promise<Response> {
+async function send(path: string, { method = 'GET', body, signal, onProgress }: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {}
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   const isForm = body instanceof FormData
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
 
+  if (isForm && onProgress) return sendForm(BASE + path, method, headers, body, onProgress)
   try {
     return await fetch(BASE + path, {
       method,
@@ -75,10 +78,27 @@ async function send(path: string, { method = 'GET', body, signal }: RequestOptio
   }
 }
 
+/** Fetch cannot report how much of the body was sent. */
+function sendForm(url: string, method: string, headers: Record<string, string>, body: FormData, onProgress: (share: number) => void) {
+  return new Promise<Response>((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    request.open(method, url)
+    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value)
+    request.upload.onprogress = (event) => event.lengthComputable && onProgress(event.loaded / event.total)
+    request.onload = () => resolve(new Response(request.status === 204 ? null : request.responseText, { status: request.status }))
+    request.onerror = () => reject(new ApiError(0, 'network'))
+    request.send(body)
+  })
+}
+
 async function read<T>(response: Response): Promise<T> {
   if (response.ok) return (response.status === 204 ? undefined : await response.json()) as T
+  throw await toError(response)
+}
+
+async function toError(response: Response) {
   const problem = await response.json().catch(() => null)
-  throw new ApiError(response.status, problem?.errorCode ?? (response.status >= 500 ? 'server.error' : 'unknown'), problem?.errors)
+  return new ApiError(response.status, problem?.errorCode ?? (response.status >= 500 ? 'server.error' : 'unknown'), problem?.errors)
 }
 
 /** Exchanges the HttpOnly cookie for a new access token. Simultaneous callers share one request. */
@@ -93,25 +113,37 @@ export function refreshSession(): Promise<AuthResponse | null> {
   return refreshing
 }
 
-export async function api<T = void>(path: string, options: RequestOptions = {}): Promise<T> {
+async function renewToken() {
+  try {
+    await refreshSession()
+  } catch (error) {
+    if (!(error instanceof ApiError) || error.status !== 401) throw error
+    accessToken = null
+  }
+  if (accessToken) return
+  onSessionLost()
+  throw new ApiError(401, 'auth.session_expired')
+}
+
+async function request(path: string, options: RequestOptions): Promise<Response> {
+  // A large file must not be sent twice because the token ran out on the way.
+  if (options.onProgress) await renewToken()
+
   const usedToken = accessToken
   const response = await send(path, options)
-  if (response.status !== 401 || !usedToken) return read<T>(response)
+  if (response.status !== 401 || !usedToken) return response
 
   // Another request may have renewed the token while this one was in flight.
-  if (accessToken === usedToken) {
-    try {
-      await refreshSession()
-    } catch (error) {
-      if (!(error instanceof ApiError) || error.status !== 401) throw error
-      accessToken = null
-    }
-  }
-  if (!accessToken) {
-    onSessionLost()
-    throw new ApiError(401, 'auth.session_expired')
-  }
-  return read<T>(await send(path, options))
+  if (accessToken === usedToken) await renewToken()
+  return send(path, options)
+}
+
+export const api = async <T = void>(path: string, options: RequestOptions = {}): Promise<T> => read<T>(await request(path, options))
+
+export async function download(path: string, signal: AbortSignal): Promise<Blob> {
+  const response = await request(path, { signal })
+  if (!response.ok) throw await toError(response)
+  return response.blob()
 }
 
 export const imageUrl = (folder: 'avatars' | 'covers' | 'author-photos', key: string) => `${BASE}/${folder}/${key}`

@@ -5,16 +5,15 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SearchBox, Select } from '../../components/filters'
 import { Pagination } from '../../components/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/states'
+import { StatusStamp } from '../../components/StatusStamp'
 import { Button, PageHeader, type Option } from '../../components/ui'
 import { api, imageUrl } from '../../lib/api'
 import {
-  useCatalogAction, useCatalogPage, useCategories, useNameOf, useStaffBase, type BookStatus, type ManagedBookListItem,
+  BOOK_STATUSES, useCatalogAction, useCatalogPage, useCategories, useNameOf, useStaffBase, type ManagedBookListItem,
 } from '../../lib/catalog'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { useListParams } from '../../lib/useListParams'
-
-const STATUSES: BookStatus[] = ['Pending', 'Approved', 'Rejected']
 
 export function ManageBooksPage() {
   const { t } = useTranslation()
@@ -38,7 +37,7 @@ export function ManageBooksPage() {
         <Select label={t('books.category')} value={list.get('category')} onChange={(category) => list.change({ category })}
           options={[['', t('nav.allCategories')], ...categories.map((item): Option => [item.slug, nameOf(item)])]} />
         <Select label={t('manage.status')} value={list.get('status')} onChange={(status) => list.change({ status })}
-          options={[['', t('manage.allStatuses')], ...STATUSES.map((status): Option => [status, t(`bookStatus.${status}`)])]} />
+          options={[['', t('manage.allStatuses')], ...BOOK_STATUSES.map((status): Option => [status, t(`bookStatus.${status}`)])]} />
       </div>
 
       {books.isPending ? <SkeletonRows count={6} />
@@ -99,12 +98,4 @@ function BookTable({ books, isStale, onDelete }: TableProps) {
       </tbody>
     </table>
   )
-}
-
-const STAMPS: Record<BookStatus, string> = { Pending: 'stamp-wait', Approved: 'stamp-good', Rejected: 'stamp-bad' }
-
-function StatusStamp({ book }: { book: ManagedBookListItem }) {
-  const { t } = useTranslation()
-  if (book.isHidden) return <span className="stamp stamp-bad">{t('bookStatus.hidden')}</span>
-  return <span className={`stamp ${STAMPS[book.status]}`}>{t(`bookStatus.${book.status}`)}</span>
 }
