@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1 və 2 təsdiqlənib (29.12.2026). Mərhələ 3 hazırdır, yoxlama gözləyir.
+**Status:** Mərhələ 1, 2 və 3 təsdiqlənib (29.12.2026). Mərhələ 4 hazırdır, yoxlama gözləyir.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
@@ -207,7 +207,7 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 | Interfeys | Ünvanlar |
 | :--- | :--- |
 | Ümumi | `/`, `/books`, `/books/:slug`, `/authors`, `/authors/:slug`, `/categories`, `/categories/:slug`, `/login`, `/register`, `/forgot-password`, `/reset-password`, 403, 404 |
-| İstifadəçi | `/books/:slug/read`, `/favorites`, `/upload`, `/my-uploads`, `/profile` |
+| İstifadəçi | `/books/:slug/read`, `/favorites`, `/upload`, `/my-uploads`, `/my-uploads/:id`, `/profile` |
 | Menecer | `/manager`, `/manager/pending`, `/manager/pending/:id`, `/manager/books`, `/manager/authors`, `/manager/categories`, `/manager/reviews`, `/manager/reports` |
 | Admin | `/admin` (statistika), menecerin bütün bölmələri `/admin/...` altında, `/admin/users` |
 
