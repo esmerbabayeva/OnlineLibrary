@@ -58,6 +58,8 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
         if (query.Category is not null) books = books.Where(b => b.Category.Slug == query.Category);
         if (query.Status is { } status) books = books.Where(b => b.Status == status);
 
+        if (query.IsHidden is { } isHidden) books = books.Where(b => b.IsHidden == isHidden);
+
         var sorted = query.Sort is ManagedBookSort.Oldest
             ? books.OrderBy(b => b.CreatedUtc)
             : books.OrderByDescending(b => b.CreatedUtc);
@@ -76,7 +78,7 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
                 b.Id, b.Slug, b.Title, b.Description,
                 b.Authors.OrderBy(l => l.SortOrder).Select(l => new BookAuthorItem(l.Author.Id, l.Author.FullName, l.Author.IsApproved)).ToList(),
                 b.CoverKey, b.CategoryId, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
-                b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes, b.Status, b.IsHidden,
+                b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes, b.Status, b.IsHidden, b.HiddenReason,
                 b.UploadedBy.FullName, b.RightsConfirmedUtc, b.CreatedUtc,
                 b.History.OrderByDescending(h => h.CreatedUtc)
                     .Select(h => new ModerationEntry(h.Action, h.Actor.FullName, h.Reason, h.CreatedUtc)).ToList(),

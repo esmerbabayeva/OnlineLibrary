@@ -55,6 +55,25 @@ public class BookTests
     }
 
     [Fact]
+    public void Only_a_published_book_is_hidden_and_it_can_return()
+    {
+        var book = Create(First);
+        Assert.Throws<InvalidOperationException>(() => book.Hide(Moderator, "Şikayət", DateTime.UtcNow));
+
+        book.Approve(Moderator, DateTime.UtcNow);
+        book.Hide(Moderator, "Şikayət", DateTime.UtcNow);
+        Assert.False(Book.IsPublic.Compile()(book));
+        Assert.Equal("Şikayət", book.HiddenReason);
+        Assert.Throws<InvalidOperationException>(() => book.Hide(Moderator, "Şikayət", DateTime.UtcNow));
+
+        book.Unhide(Moderator, DateTime.UtcNow);
+        Assert.True(Book.IsPublic.Compile()(book));
+        Assert.Null(book.HiddenReason);
+        Assert.Throws<InvalidOperationException>(() => book.Unhide(Moderator, DateTime.UtcNow));
+        Assert.Equal([ModerationAction.Hidden, ModerationAction.Unhidden], book.History.Select(h => h.Action).TakeLast(2));
+    }
+
+    [Fact]
     public void Changing_authors_keeps_the_given_order()
     {
         var book = Create(First, Second);

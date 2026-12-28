@@ -69,6 +69,24 @@ public sealed class ManageBooksController(IBookManagementService service) : ApiC
     public async Task<IActionResult> Reject(Guid id, RejectBookRequest request, CancellationToken ct) =>
         ToResponse(await service.RejectAsync(CurrentUserId, id, request, ct));
 
+    [HttpPost("{id:guid}/hide")]
+    [EndpointSummary("Kitabı gizlət")]
+    [EndpointDescription("Yalnız təsdiqlənmiş kitab üçün. Səbəb məcburidir və kitabı yükləyənə göstərilir.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Hide(Guid id, HideBookRequest request, CancellationToken ct) =>
+        ToResponse(await service.HideAsync(CurrentUserId, id, request, ct));
+
+    [HttpPost("{id:guid}/unhide")]
+    [EndpointSummary("Gizlədilmiş kitabı yenidən göstər")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Unhide(Guid id, CancellationToken ct) =>
+        ToResponse(await service.UnhideAsync(CurrentUserId, id, ct));
+
     [HttpDelete("{id:guid}")]
     [EndpointSummary("Kitabı sil")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

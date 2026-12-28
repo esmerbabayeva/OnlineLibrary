@@ -40,7 +40,7 @@ public sealed record ModerationEntry(ModerationAction Action, string Actor, stri
 public sealed record ManagedBook(
     Guid Id, string Slug, string Title, string Description, IReadOnlyList<BookAuthorItem> Authors, string CoverKey, Guid CategoryId,
     CategoryRef Category, string LanguageCode, short? PublishedYear, int PageCount, long PdfSizeBytes, BookStatus Status, bool IsHidden,
-    string UploadedBy, DateTime RightsConfirmedUtc, DateTime CreatedUtc, IReadOnlyList<ModerationEntry> History, byte[] RowVersion);
+    string? HiddenReason, string UploadedBy, DateTime RightsConfirmedUtc, DateTime CreatedUtc, IReadOnlyList<ModerationEntry> History, byte[] RowVersion);
 
 public enum ManagedBookSort
 {
@@ -49,7 +49,7 @@ public enum ManagedBookSort
 }
 
 public sealed record ManagedBookListQuery(
-    string? Search = null, string? Category = null, BookStatus? Status = null, ManagedBookSort Sort = ManagedBookSort.Newest,
+    string? Search = null, string? Category = null, BookStatus? Status = null, bool? IsHidden = null, ManagedBookSort Sort = ManagedBookSort.Newest,
     int Page = 1, int PageSize = 20) : IPagedQuery;
 
 /// <summary>What every form that describes a book must contain.</summary>
@@ -69,6 +69,8 @@ public sealed record UpdateBookRequest(
 public sealed record ApproveBookRequest(byte[] RowVersion);
 
 public sealed record RejectBookRequest(string Reason, byte[] RowVersion);
+
+public sealed record HideBookRequest(string Reason);
 
 internal static class BookFields
 {
@@ -117,4 +119,9 @@ public sealed class UpdateBookRequestValidator : AbstractValidator<UpdateBookReq
 public sealed class RejectBookRequestValidator : AbstractValidator<RejectBookRequest>
 {
     public RejectBookRequestValidator() => RuleFor(x => x.Reason).RequiredText(1000);
+}
+
+public sealed class HideBookRequestValidator : AbstractValidator<HideBookRequest>
+{
+    public HideBookRequestValidator() => RuleFor(x => x.Reason).RequiredText(500);
 }

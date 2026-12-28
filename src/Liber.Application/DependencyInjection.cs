@@ -7,7 +7,9 @@ using Liber.Application.Favorites;
 using Liber.Application.Files;
 using Liber.Application.Images;
 using Liber.Application.Profile;
+using Liber.Application.Reports;
 using Liber.Application.Reviews;
+using Liber.Application.Statistics;
 using Liber.Application.Uploads;
 using Liber.Application.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +38,8 @@ public static class DependencyInjection
         services.AddScoped<IUploadService, UploadService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IFavoriteService, FavoriteService>();
+        services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IStatisticsService, StatisticsService>();
         return services;
     }
 }

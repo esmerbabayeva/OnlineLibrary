@@ -20,6 +20,22 @@ internal sealed class ReviewConfiguration : BaseEntityConfiguration<Review>
     }
 }
 
+internal sealed class ReportConfiguration : BaseEntityConfiguration<Report>
+{
+    public override void Configure(EntityTypeBuilder<Report> builder)
+    {
+        base.Configure(builder);
+        builder.Property(r => r.Description).HasMaxLength(1000);
+        builder.Property(r => r.Note).HasMaxLength(1000);
+        builder.HasOne(r => r.Book).WithMany().HasForeignKey(r => r.BookId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(r => r.ClosedBy).WithMany().HasForeignKey(r => r.ClosedById).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(r => new { r.BookId, r.ReporterId, r.Type }).IsUnique()
+            .HasFilter($"[Status] = {(byte)ReportStatus.Open} AND {NotDeleted}");
+        builder.HasIndex(r => new { r.Status, r.CreatedUtc });
+    }
+}
+
 internal sealed class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
 {
     public void Configure(EntityTypeBuilder<Favorite> builder)

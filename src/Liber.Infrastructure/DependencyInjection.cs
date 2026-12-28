@@ -6,7 +6,9 @@ using Liber.Application.Common;
 using Liber.Application.Emails;
 using Liber.Application.Favorites;
 using Liber.Application.Files;
+using Liber.Application.Reports;
 using Liber.Application.Reviews;
+using Liber.Application.Statistics;
 using Liber.Application.Users;
 using Liber.Domain.Users;
 using Liber.Infrastructure.Emails;
@@ -59,6 +61,8 @@ public static class DependencyInjection
         services.AddScoped<IBookRepository, BookRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IFavoriteRepository, FavoriteRepository>();
+        services.AddScoped<IReportRepository, ReportRepository>();
+        services.AddScoped<IStatisticsRepository, StatisticsRepository>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();

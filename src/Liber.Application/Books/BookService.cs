@@ -40,6 +40,8 @@ public interface IBookManagementService
     Task<Result> SetCoverAsync(Guid id, Stream image, long size, CancellationToken ct);
     Task<Result> ApproveAsync(Guid actorId, Guid id, ApproveBookRequest request, CancellationToken ct);
     Task<Result> RejectAsync(Guid actorId, Guid id, RejectBookRequest request, CancellationToken ct);
+    Task<Result> HideAsync(Guid actorId, Guid id, HideBookRequest request, CancellationToken ct);
+    Task<Result> UnhideAsync(Guid actorId, Guid id, CancellationToken ct);
     Task<Result> DeleteAsync(Guid actorId, Guid id, CancellationToken ct);
 }
 
@@ -120,6 +122,30 @@ public sealed class BookManagementService(
             logger.LogInformation("User {ActorId} rejected book {BookId}", actorId, id);
             return Task.CompletedTask;
         }, ct);
+
+    public async Task<Result> HideAsync(Guid actorId, Guid id, HideBookRequest request, CancellationToken ct)
+    {
+        var book = await repository.FindAsync(id, ct);
+        if (book is null) return Errors.Books.NotFound;
+        if (!book.CanBeHidden) return Errors.Books.NotPublished;
+
+        book.Hide(actorId, request.Reason.Trim(), clock.GetUtcNow().UtcDateTime);
+        await unitOfWork.SaveChangesAsync(ct);
+        logger.LogInformation("User {ActorId} hid book {BookId}", actorId, id);
+        return Result.Success();
+    }
+
+    public async Task<Result> UnhideAsync(Guid actorId, Guid id, CancellationToken ct)
+    {
+        var book = await repository.FindAsync(id, ct);
+        if (book is null) return Errors.Books.NotFound;
+        if (!book.IsHidden) return Errors.Books.NotHidden;
+
+        book.Unhide(actorId, clock.GetUtcNow().UtcDateTime);
+        await unitOfWork.SaveChangesAsync(ct);
+        logger.LogInformation("User {ActorId} made book {BookId} visible again", actorId, id);
+        return Result.Success();
+    }
 
     public async Task<Result> DeleteAsync(Guid actorId, Guid id, CancellationToken ct)
     {

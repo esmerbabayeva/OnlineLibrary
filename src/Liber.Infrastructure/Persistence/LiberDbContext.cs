@@ -22,6 +22,7 @@ public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options, Tim
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<Favorite> Favorites => Set<Favorite>();
     public DbSet<BookDownload> BookDownloads => Set<BookDownload>();
+    public DbSet<Report> Reports => Set<Report>();
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

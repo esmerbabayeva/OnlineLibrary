@@ -31,6 +31,8 @@ public static class Errors
         public static readonly Error AuthorsInvalid = new("book.authors_invalid", ErrorType.Validation);
         public static readonly Error NotPending = new("book.not_pending", ErrorType.Conflict);
         public static readonly Error NotEditable = new("book.not_editable", ErrorType.Conflict);
+        public static readonly Error NotPublished = new("book.not_published", ErrorType.Conflict);
+        public static readonly Error NotHidden = new("book.not_hidden", ErrorType.Conflict);
         public static readonly Error CoverRequired = new("book.cover_required", ErrorType.Validation);
     }
 
@@ -38,6 +40,13 @@ public static class Errors
     {
         public static readonly Error NotFound = new("review.not_found", ErrorType.NotFound);
         public static readonly Error Hidden = new("review.hidden", ErrorType.Conflict);
+    }
+
+    public static class Reports
+    {
+        public static readonly Error NotFound = new("report.not_found", ErrorType.NotFound);
+        public static readonly Error AlreadySent = new("report.already_sent", ErrorType.Conflict);
+        public static readonly Error AlreadyClosed = new("report.already_closed", ErrorType.Conflict);
     }
 
     public static class Authors

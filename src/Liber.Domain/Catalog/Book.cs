@@ -72,6 +72,8 @@ public sealed class Book : BaseEntity
     /// <summary>Once approved, a book changes only through the staff.</summary>
     public bool IsEditableByUploader => Status is not BookStatus.Approved;
 
+    public bool CanBeHidden => Status is BookStatus.Approved && !IsHidden;
+
     public void Update(BookInfo info)
     {
         Title = info.Title;
@@ -117,6 +119,23 @@ public sealed class Book : BaseEntity
         Status = BookStatus.Pending;
         RejectionReason = null;
         Log(ModerationAction.Resubmitted, UploadedById, utcNow);
+    }
+
+    /// <summary>Takes a published book away from readers, for example while a report is being checked.</summary>
+    public void Hide(Guid actorId, string reason, DateTime utcNow)
+    {
+        if (!CanBeHidden) throw new InvalidOperationException("Only a published book can be hidden.");
+        IsHidden = true;
+        HiddenReason = reason;
+        Log(ModerationAction.Hidden, actorId, utcNow, reason);
+    }
+
+    public void Unhide(Guid actorId, DateTime utcNow)
+    {
+        if (!IsHidden) throw new InvalidOperationException("The book is not hidden.");
+        IsHidden = false;
+        HiddenReason = null;
+        Log(ModerationAction.Unhidden, actorId, utcNow);
     }
 
     private void RequirePending()
