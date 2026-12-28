@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Liber.Api/Liber.Api.csproj" />
+    <Project Path="src/Liber.Application/Liber.Application.csproj" />
+    <Project Path="src/Liber.Domain/Liber.Domain.csproj" />
+    <Project Path="src/Liber.Infrastructure/Liber.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Liber.IntegrationTests/Liber.IntegrationTests.csproj" />
+    <Project Path="tests/Liber.UnitTests/Liber.UnitTests.csproj" />
+  </Folder>
+</Solution>
