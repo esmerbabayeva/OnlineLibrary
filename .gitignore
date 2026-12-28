@@ -1,0 +1,22 @@
+bin/
+obj/
+.vs/
+.vscode/
+.idea/
+*.user
+TestResults/
+logs/
+
+# yüklənmiş fayllar və lokal emaillər
+App_Data/
+
+# sirlər
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+
+node_modules/
+dist/
+*.tsbuildinfo
+.claude/
