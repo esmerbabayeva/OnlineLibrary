@@ -1,0 +1,41 @@
+import {
+  BookOpen, Flag, Heart, Home, LayoutDashboard, LibraryBig, MessageSquareText, PenTool, Stamp, Tags, Upload, UserRound,
+  UsersRound, BookUp, type LucideIcon,
+} from 'lucide-react'
+import type { ParseKeys } from 'i18next'
+
+export interface NavItem {
+  to: string
+  label: ParseKeys
+  icon: LucideIcon
+  end?: boolean
+  children?: { to: string; label: ParseKeys }[]
+}
+
+export const readerNav: NavItem[] = [
+  { to: '/', label: 'nav.home', icon: Home, end: true },
+  { to: '/books', label: 'nav.books', icon: BookOpen },
+  { to: '/categories', label: 'nav.categories', icon: Tags, children: [{ to: '/categories', label: 'nav.allCategories' }] },
+  { to: '/authors', label: 'nav.authors', icon: PenTool },
+  { to: '/favorites', label: 'nav.favorites', icon: Heart },
+  { to: '/upload', label: 'nav.upload', icon: Upload },
+  { to: '/my-uploads', label: 'nav.myUploads', icon: BookUp },
+  { to: '/profile', label: 'nav.profile', icon: UserRound },
+]
+
+const staffNav = (base: string): NavItem[] => [
+  { to: base, label: 'nav.overview', icon: LayoutDashboard, end: true },
+  { to: `${base}/pending`, label: 'nav.pending', icon: Stamp },
+  { to: `${base}/books`, label: 'nav.books', icon: LibraryBig },
+  { to: `${base}/authors`, label: 'nav.authors', icon: PenTool },
+  { to: `${base}/categories`, label: 'nav.categories', icon: Tags },
+  { to: `${base}/reviews`, label: 'nav.reviews', icon: MessageSquareText },
+  { to: `${base}/reports`, label: 'nav.reports', icon: Flag },
+]
+
+export const managerNav = staffNav('/manager')
+
+export const adminNav: NavItem[] = [
+  ...staffNav('/admin'),
+  { to: '/admin/users', label: 'nav.users', icon: UsersRound },
+]
