@@ -140,7 +140,7 @@ async function request(path: string, options: RequestOptions): Promise<Response>
 
 export const api = async <T = void>(path: string, options: RequestOptions = {}): Promise<T> => read<T>(await request(path, options))
 
-export async function download(path: string, signal: AbortSignal): Promise<Blob> {
+export async function download(path: string, signal?: AbortSignal): Promise<Blob> {
   const response = await request(path, { signal })
   if (!response.ok) throw await toError(response)
   return response.blob()
