@@ -121,7 +121,7 @@ function SidebarItem({ item, variant, isCollapsed, onExpand }: ItemProps) {
             <motion.ul className="submenu" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.16 }}>
               {item.children.map((child) => (
-                <li key={child.to}><NavLink to={child.to} end className="nav-item submenu-item">{t(child.label)}</NavLink></li>
+                <li key={child.to}><NavLink to={child.to} end className="nav-item submenu-item">{child.text}</NavLink></li>
               ))}
             </motion.ul>
           )}

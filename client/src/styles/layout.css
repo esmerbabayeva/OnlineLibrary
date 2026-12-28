@@ -30,6 +30,7 @@
   color: var(--side-ink);
   border-right: 1px solid var(--side-line);
   overflow: hidden auto;
+  scrollbar-width: thin;
   transition: width 0.24s ease;
 }
 .sidebar[data-collapsed='true'] { width: var(--sidebar-narrow); }
@@ -59,9 +60,10 @@
 .nav-item:hover { background: var(--side-hover); }
 .nav-item:focus-visible { outline-offset: -3px; }
 .nav-item.active { font-weight: 700; }
-.nav-chevron { margin-left: auto; transition: transform 0.18s, opacity 0.18s; }
+.nav-chevron { margin: 0 14px 0 auto; transition: transform 0.18s, opacity 0.18s; }
 .nav-chevron[data-open='true'] { transform: rotate(180deg); }
 .submenu-item { padding-left: 62px; min-height: 42px; }
+.nav-item.submenu-item { white-space: normal; line-height: 1.3; }
 .nav-marker { position: absolute; z-index: -1; }
 
 /* Reading room: the current page is held by a ribbon bookmark. */

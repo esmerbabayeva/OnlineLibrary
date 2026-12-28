@@ -9,13 +9,14 @@ export interface NavItem {
   label: ParseKeys
   icon: LucideIcon
   end?: boolean
-  children?: { to: string; label: ParseKeys }[]
+  /** Ready-made texts, because category names come from the database. */
+  children?: { to: string; text: string }[]
 }
 
 export const readerNav: NavItem[] = [
   { to: '/', label: 'nav.home', icon: Home, end: true },
   { to: '/books', label: 'nav.books', icon: BookOpen },
-  { to: '/categories', label: 'nav.categories', icon: Tags, children: [{ to: '/categories', label: 'nav.allCategories' }] },
+  { to: '/categories', label: 'nav.categories', icon: Tags },
   { to: '/authors', label: 'nav.authors', icon: PenTool },
   { to: '/favorites', label: 'nav.favorites', icon: Heart },
   { to: '/upload', label: 'nav.upload', icon: Upload },

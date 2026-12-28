@@ -1,15 +1,19 @@
 import type { ParseKeys } from 'i18next'
+import type { ComponentType } from 'react'
 import { createBrowserRouter, type RouteObject } from 'react-router'
 import { GuestOnly, RequireAuth } from './auth/guards'
+import { PageLoader } from './components/states'
 import { AdminLayout, AuthLayout, ManagerLayout, ReaderLayout } from './layouts'
 import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from './pages/account/AuthPages'
-import { ProfilePage } from './pages/account/ProfilePage'
-import { UsersPage } from './pages/admin/UsersPage'
+import { BookPage } from './pages/catalog/BookPage'
+import { BooksPage, CategoryPage } from './pages/catalog/BooksPage'
 import { HomePage } from './pages/HomePage'
-import { AdminOverviewPage, ManagerOverviewPage } from './pages/manager/OverviewPages'
 import { ComingSoonPage, CrashPage, NotFoundPage } from './pages/StatusPages'
 
 const soon = (path: string, section: ParseKeys): RouteObject => ({ path, element: <ComingSoonPage key={section} section={section} /> })
+
+/** Loads the code of a page when it is first opened. */
+const lazyPage = (path: string, load: () => Promise<ComponentType>): RouteObject => ({ path, lazy: async () => ({ Component: await load() }) })
 
 const staffSections = (): RouteObject[] => [
   soon('pending', 'nav.pending'),
@@ -23,6 +27,7 @@ const staffSections = (): RouteObject[] => [
 export const router = createBrowserRouter([
   {
     errorElement: <main className="standalone"><CrashPage /></main>,
+    hydrateFallbackElement: <PageLoader />,
     children: [
       {
         element: <AuthLayout />,
@@ -41,7 +46,12 @@ export const router = createBrowserRouter([
       {
         path: 'manager',
         element: <RequireAuth roles={['Manager', 'Admin']} />,
-        children: [{ element: <ManagerLayout />, children: [{ index: true, element: <ManagerOverviewPage /> }, ...staffSections()] }],
+        children: [
+          {
+            element: <ManagerLayout />,
+            children: [lazyPage('', async () => (await import('./pages/manager/OverviewPages')).ManagerOverviewPage), ...staffSections()],
+          },
+        ],
       },
       {
         path: 'admin',
@@ -50,8 +60,8 @@ export const router = createBrowserRouter([
           {
             element: <AdminLayout />,
             children: [
-              { index: true, element: <AdminOverviewPage /> },
-              { path: 'users', element: <UsersPage /> },
+              lazyPage('', async () => (await import('./pages/manager/OverviewPages')).AdminOverviewPage),
+              lazyPage('users', async () => (await import('./pages/admin/UsersPage')).UsersPage),
               ...staffSections(),
             ],
           },
@@ -61,16 +71,19 @@ export const router = createBrowserRouter([
         element: <ReaderLayout />,
         children: [
           { index: true, element: <HomePage /> },
-          soon('books', 'nav.books'),
-          soon('categories', 'nav.categories'),
-          soon('authors', 'nav.authors'),
+          { path: 'books', element: <BooksPage /> },
+          { path: 'books/:slug', element: <BookPage /> },
+          { path: 'categories/:slug', element: <CategoryPage /> },
+          lazyPage('categories', async () => (await import('./pages/catalog/CategoriesPage')).CategoriesPage),
+          lazyPage('authors', async () => (await import('./pages/catalog/AuthorsPage')).AuthorsPage),
+          lazyPage('authors/:slug', async () => (await import('./pages/catalog/AuthorPage')).AuthorPage),
           {
             element: <RequireAuth />,
             children: [
               soon('favorites', 'nav.favorites'),
               soon('upload', 'nav.upload'),
               soon('my-uploads', 'nav.myUploads'),
-              { path: 'profile', element: <ProfilePage /> },
+              lazyPage('profile', async () => (await import('./pages/account/ProfilePage')).ProfilePage),
             ],
           },
           { path: '*', element: <NotFoundPage /> },

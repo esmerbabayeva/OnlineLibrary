@@ -3,11 +3,22 @@ import { useTranslation } from 'react-i18next'
 import { Link, Outlet } from 'react-router'
 import { LanguageToggle, ThemeToggle } from '../components/Preferences'
 import { Shelf } from '../components/Shelf'
+import { useCategories, useNameOf } from '../lib/catalog'
 import { adminNav, managerNav, readerNav } from './navigation'
 import { Shell } from './Shell'
 
+const CATEGORIES_PATH = '/categories'
+
 export function ReaderLayout() {
-  return <Shell variant="reader" items={readerNav} />
+  const { t } = useTranslation()
+  const nameOf = useNameOf()
+  const { data: categories = [] } = useCategories()
+  const submenu = [
+    { to: CATEGORIES_PATH, text: t('nav.allCategories') },
+    ...categories.map((category) => ({ to: `${CATEGORIES_PATH}/${category.slug}`, text: nameOf(category) })),
+  ]
+  const items = readerNav.map((item) => (item.to === CATEGORIES_PATH ? { ...item, children: submenu } : item))
+  return <Shell variant="reader" items={items} />
 }
 
 export function ManagerLayout() {
