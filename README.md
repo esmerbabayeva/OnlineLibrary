@@ -7,7 +7,7 @@ Baza modeli, qaydalar və mərhələlər: [docs/PLAN.md](docs/PLAN.md)
 ## Texnologiyalar
 
 - **Backend:** .NET 10, ASP.NET Core Web API, EF Core, MSSQL, ASP.NET Identity + JWT, Scalar
-- **Frontend:** React, TypeScript, Vite, React Router, react-i18next, Framer Motion
+- **Frontend:** React, TypeScript, Vite, React Router, react-i18next, Framer Motion, PDF.js
 - **Arxitektura:** Onion (Domain, Application, Infrastructure, Api)
 
 ## İlk qurulum
