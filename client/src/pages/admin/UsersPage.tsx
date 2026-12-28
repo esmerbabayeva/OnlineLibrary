@@ -1,19 +1,19 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Search } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router'
 import { useCurrentUser } from '../../auth/AuthContext'
 import { Avatar } from '../../components/Avatar'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { SearchBox, Select } from '../../components/filters'
 import { Pagination } from '../../components/Pagination'
 import { EmptyState, ErrorState, SkeletonRows } from '../../components/states'
 import { useToast } from '../../components/toast'
-import { Button, PageHeader } from '../../components/ui'
+import { Button, PageHeader, type Option } from '../../components/ui'
 import { translateError } from '../../i18n'
 import { api, errorCode, type Paged, type Role } from '../../lib/api'
 import { formatDate } from '../../lib/format'
-import { useDebounced, usePageTitle } from '../../lib/hooks'
+import { usePageTitle } from '../../lib/hooks'
+import { useListParams } from '../../lib/useListParams'
 
 interface UserRow {
   id: string
@@ -33,33 +33,13 @@ export function UsersPage() {
   const { t } = useTranslation()
   const toast = useToast()
   const queryClient = useQueryClient()
-  const [params, setParams] = useSearchParams()
-  const [search, setSearch] = useState(params.get('search') ?? '')
-  const debouncedSearch = useDebounced(search.trim())
+  const list = useListParams()
   const [change, setChange] = useState<Change | null>(null)
   usePageTitle(t('users.title'))
 
-  function setParam(name: string, value: string) {
-    setParams((current) => {
-      const next = new URLSearchParams(current)
-      if (value) next.set(name, value)
-      else next.delete(name)
-      if (name !== 'page') next.delete('page')
-      return next
-    }, { replace: name === 'search' })
-  }
-
-  const urlSearch = params.get('search') ?? ''
-  useEffect(() => {
-    if (debouncedSearch !== urlSearch) setParam('search', debouncedSearch)
-    // Only a settled search text updates the address.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch])
-
-  const queryString = params.toString()
   const users = useQuery({
-    queryKey: ['admin-users', queryString],
-    queryFn: ({ signal }) => api<Paged<UserRow>>(`/admin/users?${queryString}`, { signal }),
+    queryKey: ['admin-users', list.query],
+    queryFn: ({ signal }) => api<Paged<UserRow>>(`/admin/users?${list.query}`, { signal }),
     placeholderData: keepPreviousData,
   })
 
@@ -79,26 +59,17 @@ export function UsersPage() {
     },
   })
 
-  function clearFilters() {
-    setSearch('')
-    setParams({})
-  }
-
   return (
     <>
       <PageHeader title={t('users.title')} lead={users.data && t('users.count', { count: users.data.totalCount })} />
 
       <div className="filters">
-        <label className="search-box">
-          <Search size={18} aria-hidden />
-          <input type="search" value={search} maxLength={100} placeholder={t('users.search')} aria-label={t('users.search')}
-            onChange={(event) => setSearch(event.target.value)} />
-        </label>
-        <Select label={t('users.filterRole')} value={params.get('role') ?? ''} onChange={(value) => setParam('role', value)}
-          options={[['', t('users.allRoles')], ...ROLES.map((role): [string, string] => [role, t(`role.${role}`)])]} />
-        <Select label={t('users.filterStatus')} value={params.get('isBlocked') ?? ''} onChange={(value) => setParam('isBlocked', value)}
+        <SearchBox value={list.get('search')} label={t('users.search')} onSearch={list.search} />
+        <Select label={t('users.filterRole')} value={list.get('role')} onChange={(role) => list.change({ role })}
+          options={[['', t('users.allRoles')], ...ROLES.map((role): Option => [role, t(`role.${role}`)])]} />
+        <Select label={t('users.filterStatus')} value={list.get('isBlocked')} onChange={(isBlocked) => list.change({ isBlocked })}
           options={[['', t('users.allStatuses')], ['false', t('users.active')], ['true', t('users.blocked')]]} />
-        <Select label={t('users.sort')} value={params.get('sort') ?? 'Newest'} onChange={(value) => setParam('sort', value)}
+        <Select label={t('users.sort')} value={list.get('sort') || 'Newest'} onChange={(sort) => list.change({ sort })}
           options={[['Newest', t('users.sortNewest')], ['Oldest', t('users.sortOldest')], ['Name', t('users.sortName')]]} />
       </div>
 
@@ -106,14 +77,14 @@ export function UsersPage() {
         : users.isError ? <ErrorState error={users.error} onRetry={() => users.refetch()} />
           : users.data.items.length === 0 ? (
             <EmptyState title={t('users.emptyTitle')} text={t('users.emptyText')}>
-              <Button variant="secondary" onClick={clearFilters}>{t('users.clearFilters')}</Button>
+              <Button variant="secondary" onClick={list.clear}>{t('common.clearFilters')}</Button>
             </EmptyState>
           ) : (
             <>
               <UserTable rows={users.data.items} isStale={users.isPlaceholderData}
                 onRole={(user, role) => setChange({ user, role })}
                 onBlock={(user) => user.isBlocked ? mutation.mutate({ user, isBlocked: false }) : setChange({ user, isBlocked: true })} />
-              <Pagination page={users.data.page} totalPages={users.data.totalPages} onChange={(page) => setParam('page', String(page))} />
+              <Pagination page={users.data.page} totalPages={users.data.totalPages} onChange={(page) => list.change({ page: String(page) })} />
             </>
           )}
 
@@ -185,18 +156,5 @@ function UserTable({ rows, isStale, onRole, onBlock }: TableProps) {
         })}
       </tbody>
     </table>
-  )
-}
-
-interface SelectProps { label: string; value: string; options: [string, string][]; onChange: (value: string) => void }
-
-function Select({ label, value, options, onChange }: SelectProps) {
-  return (
-    <label className="select">
-      <span>{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map(([option, text]) => <option key={option} value={option}>{text}</option>)}
-      </select>
-    </label>
   )
 }

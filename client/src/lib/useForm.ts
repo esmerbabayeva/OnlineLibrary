@@ -8,6 +8,7 @@ export function useForm<T extends Record<string, string>>(
   initial: T,
   submit: (values: T, reset: () => void) => Promise<void>,
   validate?: (values: T) => Errors<T>,
+  optional: (keyof T)[] = [],
 ) {
   const [values, setValues] = useState(initial)
   const [errors, setErrors] = useState<Errors<T>>({})
@@ -16,15 +17,16 @@ export function useForm<T extends Record<string, string>>(
 
   const reset = () => setValues(initial)
 
+  const setValue = (name: keyof T & string, value: string) => {
+    setValues((current) => ({ ...current, [name]: value }))
+    setErrors((current) => ({ ...current, [name]: undefined }))
+  }
+
   const field = (name: keyof T & string) => ({
     name,
     value: values[name],
     error: errors[name],
-    onChange: (event: ChangeEvent<HTMLInputElement>) => {
-      const { value } = event.target
-      setValues((current) => ({ ...current, [name]: value }))
-      setErrors((current) => ({ ...current, [name]: undefined }))
-    },
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setValue(name, event.target.value),
   })
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -34,11 +36,11 @@ export function useForm<T extends Record<string, string>>(
     const fail = (next: Errors<T>) => {
       setErrors(next)
       const first = Object.keys(values).find((name) => next[name])
-      if (first) form.querySelector<HTMLInputElement>(`[name="${first}"]`)?.focus()
+      if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus()
     }
 
     setFormError(null)
-    const invalid = { ...missing(values), ...validate?.(values) }
+    const invalid = { ...missing(values, optional), ...validate?.(values) }
     if (Object.values(invalid).some(Boolean)) return fail(invalid)
 
     setPending(true)
@@ -54,11 +56,11 @@ export function useForm<T extends Record<string, string>>(
     }
   }
 
-  return { values, field, formError, pending, onSubmit }
+  return { values, field, setValue, formError, pending, onSubmit }
 }
 
-function missing<T extends Record<string, string>>(values: T): Errors<T> {
-  const empty = Object.entries(values).filter(([, value]) => !value.trim())
+function missing<T extends Record<string, string>>(values: T, optional: (keyof T)[]): Errors<T> {
+  const empty = Object.entries(values).filter(([name, value]) => !value.trim() && !optional.includes(name))
   return Object.fromEntries(empty.map(([name]) => [name, 'validation.required'])) as Errors<T>
 }
 

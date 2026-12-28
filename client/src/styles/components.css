@@ -45,7 +45,7 @@ form > .button { justify-self: start; }
 .field { display: grid; gap: 6px; }
 .field > label { font-weight: 600; }
 .field-control { position: relative; }
-.field input, .select select, .table select, .search-box {
+.field input, .field textarea, .field select, .select select, .table select, .search-box {
   width: 100%;
   min-height: 46px;
   padding: 8px 14px;
@@ -54,7 +54,8 @@ form > .button { justify-self: start; }
   background: var(--page-raised);
 }
 .field input[readonly] { background: var(--paper); color: var(--ink-soft); border-color: var(--line); }
-.field input[aria-invalid] { border-color: var(--bad); }
+.field textarea { min-height: 150px; resize: vertical; }
+.field [aria-invalid] { border-color: var(--bad); }
 .field input[type='password'], .field-control:has(.field-toggle) input { padding-right: 52px; }
 .field-toggle {
   position: absolute;

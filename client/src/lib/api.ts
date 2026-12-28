@@ -114,6 +114,6 @@ export async function api<T = void>(path: string, options: RequestOptions = {}):
   return read<T>(await send(path, options))
 }
 
-export const avatarUrl = (key: string) => `${BASE}/avatars/${key}`
+export const imageUrl = (folder: 'avatars' | 'covers' | 'author-photos', key: string) => `${BASE}/${folder}/${key}`
 
 export const errorCode = (error: unknown) => (error instanceof ApiError ? error.code : 'unknown')

@@ -1,17 +1,14 @@
-import { useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth, useCurrentUser } from '../../auth/AuthContext'
 import { Avatar } from '../../components/Avatar'
+import { ImageUploader } from '../../components/ImageUploader'
 import { useToast } from '../../components/toast'
 import { Button, Field, FormError, PageHeader } from '../../components/ui'
-import { translateError } from '../../i18n'
-import { api, errorCode, type AuthResponse, type User } from '../../lib/api'
+import { api, type AuthResponse, type User } from '../../lib/api'
 import { usePageTitle } from '../../lib/hooks'
 import { setTheme, useTheme } from '../../lib/theme'
 import { mismatch, useForm } from '../../lib/useForm'
 import { useLanguage } from '../../lib/useLanguage'
-
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024
 
 export function ProfilePage() {
   const { t } = useTranslation()
@@ -32,29 +29,15 @@ function PhotoSection() {
   const { updateUser } = useAuth()
   const user = useCurrentUser()
   const toast = useToast()
-  const input = useRef<HTMLInputElement>(null)
-  const [pending, setPending] = useState<'upload' | 'remove' | null>(null)
 
-  async function run(kind: 'upload' | 'remove', request: () => Promise<User>) {
-    setPending(kind)
-    try {
-      updateUser(await request())
-      toast(t(kind === 'upload' ? 'profile.photoSaved' : 'profile.photoRemoved'))
-    } catch (error) {
-      toast(translateError(errorCode(error)), 'error')
-    } finally {
-      setPending(null)
-    }
+  async function onUpload(body: FormData) {
+    updateUser(await api<User>('/me/avatar', { method: 'PUT', body }))
+    toast(t('profile.photoSaved'))
   }
 
-  function onFile(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    if (file.size > MAX_AVATAR_BYTES) return toast(translateError('file.image_too_large'), 'error')
-    const body = new FormData()
-    body.append('file', file)
-    void run('upload', () => api<User>('/me/avatar', { method: 'PUT', body }))
+  async function onRemove() {
+    updateUser(await api<User>('/me/avatar', { method: 'DELETE' }))
+    toast(t('profile.photoRemoved'))
   }
 
   return (
@@ -62,19 +45,8 @@ function PhotoSection() {
       <Avatar user={user} size={96} />
       <div>
         <h2>{t('profile.photo')}</h2>
-        <p className="field-hint">{t('profile.photoHint')}</p>
-        <div className="actions">
-          <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={onFile} />
-          <Button variant="secondary" pending={pending === 'upload'} disabled={pending !== null} onClick={() => input.current?.click()}>
-            {t(pending === 'upload' ? 'profile.photoUploading' : 'profile.photoUpload')}
-          </Button>
-          {user.avatarKey && (
-            <Button variant="quiet" pending={pending === 'remove'} disabled={pending !== null}
-              onClick={() => run('remove', () => api<User>('/me/avatar', { method: 'DELETE' }))}>
-              {t('profile.photoRemove')}
-            </Button>
-          )}
-        </div>
+        <ImageUploader label={t('profile.photoUpload')} onUpload={onUpload}
+          removeLabel={t('profile.photoRemove')} onRemove={user.avatarKey ? onRemove : undefined} />
       </div>
     </section>
   )
