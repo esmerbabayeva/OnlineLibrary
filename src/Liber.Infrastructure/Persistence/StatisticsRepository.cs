@@ -56,7 +56,7 @@ internal sealed class StatisticsRepository(LiberDbContext db) : IStatisticsRepos
 
     public async Task<IReadOnlyList<PopularBook>> GetPopularBooksAsync(int count, CancellationToken ct) =>
         await PublicBooks.Where(b => b.Stats.DownloadCount > 0)
-            .OrderByDescending(b => b.Stats.DownloadCount).ThenBy(b => b.Id)
+            .OrderByDescending(b => b.Stats.DownloadCount).ThenByDescending(b => b.Stats.RatingScore).ThenBy(b => b.Id)
             .Take(count)
             .Select(b => new PopularBook(b.Slug, b.Title, b.Stats.DownloadCount))
             .ToListAsync(ct);

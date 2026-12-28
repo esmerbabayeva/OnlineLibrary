@@ -8,7 +8,7 @@ public sealed record Reviewer(string FullName, string? AvatarKey);
 
 public sealed record ReviewItem(Guid Id, Reviewer User, int Rating, string Text, DateTime CreatedUtc);
 
-public sealed record OwnReview(int Rating, string? Text, bool IsHidden);
+public sealed record OwnReview(Guid Id, int Rating, string? Text, bool IsHidden);
 
 public sealed record ReviewListQuery(int Page = 1, int PageSize = 10) : IPagedQuery
 {

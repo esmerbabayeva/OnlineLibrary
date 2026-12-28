@@ -44,7 +44,7 @@ public sealed class FavoriteService(
         var review = await reviews.FindOwnAsync(bookId, userId, ct);
         return new ReaderBook(
             await favorites.ExistsAsync(userId, bookId, ct),
-            review is null ? null : new OwnReview(review.Rating, review.Text, review.IsHidden));
+            review is null ? null : new OwnReview(review.Id, review.Rating, review.Text, review.IsHidden));
     }
 
     public async Task<Result> AddAsync(Guid userId, Guid bookId, CancellationToken ct)
