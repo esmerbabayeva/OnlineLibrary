@@ -17,8 +17,7 @@
     "hidePassword": "Hide password",
     "clearFilters": "Clear filters",
     "edit": "Edit",
-    "delete": "Delete",
-    "create": "Add"
+    "delete": "Delete"
   },
   "theme": {
     "label": "Theme",
@@ -136,7 +135,7 @@
   "admin": {
     "title": "Archive",
     "lead": "Everything that runs the library: content, users and statistics.",
-    "statsSoon": "Statistics will appear here once there are books."
+    "statsSoon": "Statistics will appear here in the last stage."
   },
   "users": {
     "title": "Users",
@@ -308,5 +307,60 @@
     "emptyText": "They will appear here once they are added.",
     "notFoundTitle": "Category not found",
     "notFoundText": "It was removed or the address is wrong."
+  },
+  "bookStatus": {
+    "Pending": "Pending",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+    "hidden": "Hidden"
+  },
+  "manage": {
+    "book": "Book",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "editBook": "Edit book",
+    "cover": "Cover",
+    "chooseCover": "Choose image",
+    "coverSaved": "Cover updated",
+    "bookTitle": "Title",
+    "authors": "Authors",
+    "findAuthor": "Find an author to add",
+    "authorsHint": "Authors are shown in the order you add them.",
+    "removeAuthor": "Remove {{name}}",
+    "description": "Description",
+    "yearHint": "Leave empty if unknown",
+    "saved": "Saved: {{name}}",
+    "deleted": "Deleted: {{name}}",
+    "deleteBookTitle": "Delete book",
+    "deleteBookText": "“{{name}}” will be removed and readers will no longer see it.",
+    "newAuthor": "New author",
+    "newAuthorLead": "You can add a photo after saving.",
+    "editAuthor": "Edit author",
+    "authorAdded": "{{name}} was added. You can choose a photo now.",
+    "photo": "Photo",
+    "photoSaved": "Photo updated",
+    "photoRemoved": "Photo removed",
+    "country": "Country",
+    "countryUnknown": "Not set",
+    "birthDate": "Date of birth",
+    "deathDate": "Date of death",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "dateHint": "The year alone is enough. Write years BC as negative: -384.",
+    "bioAz": "Biography (in Azerbaijani)",
+    "bioEn": "Biography (in English)",
+    "deleteAuthorTitle": "Delete author",
+    "deleteAuthorText": "{{name}} will be removed from the list.",
+    "categoriesLead": "The order number sets the place in the menu and on the home page.",
+    "newCategory": "New category",
+    "editCategory": "Edit category",
+    "nameAz": "Name in Azerbaijani",
+    "nameEn": "Name in English",
+    "order": "Order",
+    "orderHint": "From 0 to 999, lower numbers come first",
+    "icon": "Icon",
+    "deleteCategoryTitle": "Delete category",
+    "deleteCategoryText": "The category “{{name}}” will be deleted."
   }
 }

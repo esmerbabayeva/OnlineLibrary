@@ -13,6 +13,7 @@ export function BookPage() {
   const { t } = useTranslation()
   const { slug = '' } = useParams()
   const book = useCatalog<BookDetails>(`/books/${encodeURIComponent(slug)}`)
+  usePageTitle(book.data?.title ?? t('books.title'))
 
   if (book.isPending) return <PageLoader />
   if (book.isError) {
@@ -30,7 +31,6 @@ function BookView({ book }: { book: BookDetails }) {
   const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const nameOf = useNameOf()
-  usePageTitle(book.title)
   const isStaff = user && user.role !== 'User'
 
   return (

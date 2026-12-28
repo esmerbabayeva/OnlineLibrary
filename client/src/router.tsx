@@ -17,9 +17,12 @@ const lazyPage = (path: string, load: () => Promise<ComponentType>): RouteObject
 
 const staffSections = (): RouteObject[] => [
   soon('pending', 'nav.pending'),
-  soon('books', 'nav.books'),
-  soon('authors', 'nav.authors'),
-  soon('categories', 'nav.categories'),
+  lazyPage('books', async () => (await import('./pages/manage/ManageBooksPage')).ManageBooksPage),
+  lazyPage('books/:id', async () => (await import('./pages/manage/BookFormPage')).BookFormPage),
+  lazyPage('authors', async () => (await import('./pages/manage/ManageAuthorsPage')).ManageAuthorsPage),
+  lazyPage('authors/new', async () => (await import('./pages/manage/AuthorFormPage')).NewAuthorPage),
+  lazyPage('authors/:id', async () => (await import('./pages/manage/AuthorFormPage')).AuthorFormPage),
+  lazyPage('categories', async () => (await import('./pages/manage/ManageCategoriesPage')).ManageCategoriesPage),
   soon('reviews', 'nav.reviews'),
   soon('reports', 'nav.reports'),
 ]

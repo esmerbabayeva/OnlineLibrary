@@ -3,8 +3,10 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Options, type Option } from './ui'
 
+interface SearchBoxProps { value: string; label: string; name?: string; onSearch: (value: string) => void }
+
 /** Reports the text once typing pauses, and follows the address when it changes elsewhere. */
-export function SearchBox({ value, label, onSearch }: { value: string; label: string; onSearch: (value: string) => void }) {
+export function SearchBox({ value, label, name, onSearch }: SearchBoxProps) {
   const [draft, setDraft] = useState(value)
   const [sent, setSent] = useState(value)
   const [lastValue, setLastValue] = useState(value)
@@ -30,7 +32,7 @@ export function SearchBox({ value, label, onSearch }: { value: string; label: st
   return (
     <label className="search-box">
       <Search size={18} aria-hidden />
-      <input type="search" value={draft} maxLength={100} placeholder={label} aria-label={label}
+      <input type="search" name={name} value={draft} maxLength={100} placeholder={label} aria-label={label}
         onChange={(event) => setDraft(event.target.value)} />
     </label>
   )
@@ -60,15 +62,22 @@ export function YearRange({ from, to, onChange }: YearRangeProps) {
   return (
     <fieldset className="year-range">
       <legend>{t('books.year')}</legend>
-      <YearInput key={`from-${from}`} value={from} label={t('books.yearFrom')} onApply={(year) => apply(year, to)} />
+      <YearInput value={from} label={t('books.yearFrom')} onApply={(year) => apply(year, to)} />
       <span aria-hidden>–</span>
-      <YearInput key={`to-${to}`} value={to} label={t('books.yearTo')} onApply={(year) => apply(from, year)} />
+      <YearInput value={to} label={t('books.yearTo')} onApply={(year) => apply(from, year)} />
     </fieldset>
   )
 }
 
 function YearInput({ value, label, onApply }: { value: string; label: string; onApply: (year: string) => void }) {
   const [draft, setDraft] = useState(value)
+  const [lastValue, setLastValue] = useState(value)
+
+  if (value !== lastValue) {
+    setLastValue(value)
+    setDraft(value)
+  }
+
   return (
     <input inputMode="numeric" value={draft} placeholder={label} aria-label={label}
       onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 4))}

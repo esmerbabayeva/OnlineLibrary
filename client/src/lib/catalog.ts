@@ -57,6 +57,26 @@ export interface BookDetails extends BookListItem {
   approvedUtc: string
 }
 
+export type BookStatus = 'Pending' | 'Approved' | 'Rejected'
+
+export interface ManagedBookListItem extends Pick<BookListItem, 'id' | 'slug' | 'title' | 'authors' | 'coverKey' | 'category'> {
+  status: BookStatus
+  isHidden: boolean
+  createdUtc: string
+}
+
+export interface ManagedBook {
+  id: string
+  title: string
+  description: string
+  authors: AuthorRef[]
+  coverKey: string
+  categoryId: string
+  languageCode: BookLanguage
+  publishedYear: number | null
+  rowVersion: string
+}
+
 export interface BookFilters { languages: BookLanguage[]; minYear: number | null; maxYear: number | null }
 
 /** Every catalogue query starts with this key, so one change refreshes all lists and counts. */
@@ -67,11 +87,12 @@ export function useCatalog<T>(path: string) {
 }
 
 /** Keeps the previous page on screen while the next one loads. */
-export function useCatalogPage<T>(path: string) {
+export function useCatalogPage<T>(path: string, enabled = true) {
   return useQuery({
     queryKey: [CATALOG, path],
     queryFn: ({ signal }) => api<Paged<T>>(path, { signal }),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 

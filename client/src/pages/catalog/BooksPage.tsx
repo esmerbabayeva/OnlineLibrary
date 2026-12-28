@@ -11,6 +11,7 @@ import { useListParams } from '../../lib/useListParams'
 
 export function BooksPage() {
   const { t } = useTranslation()
+  usePageTitle(t('books.title'))
   return <Catalogue title={t('books.title')} />
 }
 
@@ -19,10 +20,11 @@ export function CategoryPage() {
   const { slug } = useParams()
   const nameOf = useNameOf()
   const categories = useCategories()
+  const category = categories.data?.find((item) => item.slug === slug)
+  usePageTitle(category ? nameOf(category) : t('nav.categories'))
 
   if (categories.isPending) return <PageLoader />
   if (categories.isError) return <ErrorState error={categories.error} onRetry={() => categories.refetch()} />
-  const category = categories.data.find((item) => item.slug === slug)
   if (!category) {
     return (
       <EmptyState title={t('categories.notFoundTitle')} text={t('categories.notFoundText')}>
@@ -39,7 +41,6 @@ function Catalogue({ title, category }: { title: string; category?: string }) {
   const query = new URLSearchParams(list.query)
   if (category) query.set('category', category)
   const books = useCatalogPage<BookListItem>(`/books?${query}`)
-  usePageTitle(title)
 
   const isFiltered = ['search', 'category', 'language', 'yearFrom', 'yearTo', 'page'].some(list.get)
   return (

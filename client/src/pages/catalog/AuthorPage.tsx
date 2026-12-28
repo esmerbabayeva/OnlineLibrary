@@ -15,6 +15,7 @@ export function AuthorPage() {
   const { t } = useTranslation()
   const { slug = '' } = useParams()
   const author = useCatalog<Author>(`/authors/${encodeURIComponent(slug)}`)
+  usePageTitle(author.data?.fullName ?? t('authors.title'))
 
   if (author.isPending) return <PageLoader />
   if (author.isError) {
@@ -31,7 +32,6 @@ export function AuthorPage() {
 function AuthorView({ author }: { author: Author }) {
   const { t, i18n } = useTranslation()
   const { language } = i18n
-  usePageTitle(author.fullName)
 
   const life = formatRange(
     formatPartialDate({ year: author.birthYear, month: author.birthMonth, day: author.birthDay }, language),
