@@ -4,6 +4,7 @@ using Liber.Application.Books;
 using Liber.Application.Categories;
 using Liber.Application.Common;
 using Liber.Application.Emails;
+using Liber.Application.Files;
 using Liber.Application.Users;
 using Liber.Domain.Users;
 using Liber.Infrastructure.Emails;
@@ -57,6 +58,7 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
+        services.AddSingleton<IPdfInspector, PdfPigInspector>();
 
         if (string.IsNullOrWhiteSpace(configuration["Smtp:Host"])) services.AddSingleton<IEmailSender, FileEmailSender>();
         else services.AddSingleton<IEmailSender, SmtpEmailSender>();

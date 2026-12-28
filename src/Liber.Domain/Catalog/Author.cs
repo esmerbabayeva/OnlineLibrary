@@ -33,6 +33,8 @@ public sealed class Author : BaseEntity
     /// <summary>False while the author exists only as a suggestion on a book that is not approved yet.</summary>
     public bool IsApproved { get; private set; }
 
+    public void Approve() => IsApproved = true;
+
     public void Update(AuthorInfo info)
     {
         FullName = info.FullName;

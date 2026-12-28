@@ -1,5 +1,7 @@
 using Liber.Application.Common;
+using Liber.Application.Files;
 using Liber.Application.Images;
+using Liber.Domain.Users;
 using Liber.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,9 +12,14 @@ namespace Liber.Api.Common;
 public abstract class ApiController : ControllerBase
 {
     protected const string Prefix = "api/v1/";
-    protected const long ImageRequestLimit = ImageStore.MaxBytes + 1024 * 1024;
+    protected const long ImageRequestLimit = ImageStore.MaxBytes + FormOverhead;
+    protected const long BookRequestLimit = PdfStore.MaxBytes + ImageStore.MaxBytes + FormOverhead;
+
+    private const long FormOverhead = 1024 * 1024;
 
     protected Guid CurrentUserId => Guid.Parse(User.FindFirst(LiberClaims.UserId)!.Value);
+
+    protected bool IsStaff => User.IsInRole(Roles.Manager) || User.IsInRole(Roles.Admin);
 
     protected ActionResult<T> ToResponse<T>(Result<T> result) => result.IsSuccess ? Ok(result.Value) : result.Error!.ToProblem();
 
@@ -28,4 +35,5 @@ public static class Policies
 public static class RateLimits
 {
     public const string Auth = "auth";
+    public const string Uploads = "uploads";
 }

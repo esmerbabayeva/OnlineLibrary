@@ -75,13 +75,16 @@ public static class ApiServices
     private static void AddRateLimits(this IServiceCollection services) => services.AddRateLimiter(options =>
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        options.AddPolicy(RateLimits.Auth, context => RateLimitPartition.GetFixedWindowLimiter(
+        options.AddPolicy(RateLimits.Auth, context => PerMinute(context, "RateLimits:AuthPerMinute"));
+        options.AddPolicy(RateLimits.Uploads, context => PerMinute(context, "RateLimits:UploadsPerMinute"));
+    });
+
+    private static RateLimitPartition<string> PerMinute(HttpContext context, string setting) =>
+        RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>()
-                    .GetValue("RateLimits:AuthPerMinute", 10),
+                PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue(setting, 10),
                 Window = TimeSpan.FromMinutes(1)
-            }));
-    });
+            });
 }

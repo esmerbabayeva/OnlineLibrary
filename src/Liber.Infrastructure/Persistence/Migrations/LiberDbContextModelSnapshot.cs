@@ -266,6 +266,37 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.ToTable("BookAuthors", (string)null);
                 });
 
+            modelBuilder.Entity("Liber.Domain.Catalog.BookModerationLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Action")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("BookId", "CreatedUtc");
+
+                    b.ToTable("BookModerationLogs", (string)null);
+                });
+
             modelBuilder.Entity("Liber.Domain.Catalog.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -625,6 +656,23 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.Navigation("Book");
                 });
 
+            modelBuilder.Entity("Liber.Domain.Catalog.BookModerationLog", b =>
+                {
+                    b.HasOne("Liber.Domain.Users.AppUser", "Actor")
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Liber.Domain.Catalog.Book", null)
+                        .WithMany("History")
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+                });
+
             modelBuilder.Entity("Liber.Domain.Users.RefreshToken", b =>
                 {
                     b.HasOne("Liber.Domain.Users.AppUser", null)
@@ -688,6 +736,8 @@ namespace Liber.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Liber.Domain.Catalog.Book", b =>
                 {
                     b.Navigation("Authors");
+
+                    b.Navigation("History");
                 });
 #pragma warning restore 612, 618
         }

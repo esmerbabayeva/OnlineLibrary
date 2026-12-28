@@ -29,6 +29,9 @@ public static class Errors
         public static readonly Error NotFound = new("book.not_found", ErrorType.NotFound);
         public static readonly Error CategoryInvalid = new("book.category_invalid", ErrorType.Validation);
         public static readonly Error AuthorsInvalid = new("book.authors_invalid", ErrorType.Validation);
+        public static readonly Error NotPending = new("book.not_pending", ErrorType.Conflict);
+        public static readonly Error NotEditable = new("book.not_editable", ErrorType.Conflict);
+        public static readonly Error CoverRequired = new("book.cover_required", ErrorType.Validation);
     }
 
     public static class Authors
@@ -48,6 +51,11 @@ public static class Errors
     {
         public static readonly Error ImageInvalid = new("file.image_invalid", ErrorType.Validation);
         public static readonly Error ImageTooLarge = new("file.image_too_large", ErrorType.Validation);
+        public static readonly Error PdfRequired = new("file.pdf_required", ErrorType.Validation);
+        public static readonly Error PdfTooLarge = new("file.pdf_too_large", ErrorType.Validation);
+        public static readonly Error PdfInvalid = new("file.pdf_invalid", ErrorType.Validation);
+        public static readonly Error PdfDamaged = new("file.pdf_damaged", ErrorType.Validation);
+        public static readonly Error PdfEncrypted = new("file.pdf_encrypted", ErrorType.Validation);
         public static readonly Error NotFound = new("file.not_found", ErrorType.NotFound);
     }
 }

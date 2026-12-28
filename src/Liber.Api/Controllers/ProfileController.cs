@@ -45,7 +45,7 @@ public sealed class ProfileController(IProfileService profile, RefreshTokenCooki
     }
 
     [HttpPut("avatar")]
-    [RequestSizeLimit(ImageRequestLimit)]
+    [MaxRequestSize(ImageRequestLimit)]
     [EndpointSummary("Profil şəklini yüklə")]
     [EndpointDescription("JPG, PNG və ya WebP, maksimum 5 MB.")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]

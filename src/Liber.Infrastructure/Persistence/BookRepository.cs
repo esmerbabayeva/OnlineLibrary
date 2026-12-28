@@ -2,6 +2,7 @@ using Liber.Application.Authors;
 using Liber.Application.Books;
 using Liber.Application.Categories;
 using Liber.Application.Common;
+using Liber.Application.Uploads;
 using Liber.Domain.Catalog;
 using Liber.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -63,12 +64,15 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
         if (query.Category is not null) books = books.Where(b => b.Category.Slug == query.Category);
         if (query.Status is { } status) books = books.Where(b => b.Status == status);
 
-        return books.OrderByDescending(b => b.CreatedUtc).ThenBy(b => b.Id)
+        var sorted = query.Sort is ManagedBookSort.Oldest
+            ? books.OrderBy(b => b.CreatedUtc)
+            : books.OrderByDescending(b => b.CreatedUtc);
+        return sorted.ThenBy(b => b.Id)
             .Select(b => new ManagedBookListItem(
                 b.Id, b.Slug, b.Title,
                 b.Authors.OrderBy(l => l.SortOrder).Select(l => new AuthorRef(l.Author.Id, l.Author.Slug, l.Author.FullName)).ToList(),
                 b.CoverKey, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
-                b.Status, b.IsHidden, b.CreatedUtc))
+                b.Status, b.IsHidden, b.UploadedBy.FullName, b.CreatedUtc))
             .ToPageAsync(query, ct);
     }
 
@@ -76,13 +80,55 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
         db.Books.AsNoTracking().Where(b => b.Id == id)
             .Select(b => new ManagedBook(
                 b.Id, b.Slug, b.Title, b.Description,
-                b.Authors.OrderBy(l => l.SortOrder).Select(l => new AuthorRef(l.Author.Id, l.Author.Slug, l.Author.FullName)).ToList(),
-                b.CoverKey, b.CategoryId, b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes,
-                b.Status, b.IsHidden, b.RowVersion))
+                b.Authors.OrderBy(l => l.SortOrder).Select(l => new BookAuthorItem(l.Author.Id, l.Author.FullName, l.Author.IsApproved)).ToList(),
+                b.CoverKey, b.CategoryId, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
+                b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes, b.Status, b.IsHidden,
+                b.UploadedBy.FullName, b.RightsConfirmedUtc, b.CreatedUtc,
+                b.History.OrderByDescending(h => h.CreatedUtc)
+                    .Select(h => new ModerationEntry(h.Action, h.Actor.FullName, h.Reason, h.CreatedUtc)).ToList(),
+                b.RowVersion))
+            .AsSplitQuery()
             .SingleOrDefaultAsync(ct);
+
+    public Task<PagedResult<UploadListItem>> SearchUploadsAsync(Guid userId, UploadListQuery query, CancellationToken ct)
+    {
+        var books = MatchWords(db.Books.AsNoTracking().Where(b => b.UploadedById == userId), query.Search);
+        if (query.Status is { } status) books = books.Where(b => b.Status == status);
+
+        return books.OrderByDescending(b => b.CreatedUtc).ThenBy(b => b.Id)
+            .Select(b => new UploadListItem(
+                b.Id, b.Slug, b.Title,
+                b.Authors.OrderBy(l => l.SortOrder).Select(l => new BookAuthorItem(l.Author.Id, l.Author.FullName, l.Author.IsApproved)).ToList(),
+                b.CoverKey, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
+                b.Status, b.RejectionReason, b.IsHidden, b.HiddenReason, b.CreatedUtc))
+            .ToPageAsync(query, ct);
+    }
+
+    public Task<UploadDetails?> GetUploadAsync(Guid userId, Guid id, CancellationToken ct) =>
+        db.Books.AsNoTracking().Where(b => b.Id == id && b.UploadedById == userId)
+            .Select(b => new UploadDetails(
+                b.Id, b.Title, b.Description,
+                b.Authors.OrderBy(l => l.SortOrder).Select(l => new BookAuthorItem(l.Author.Id, l.Author.FullName, l.Author.IsApproved)).ToList(),
+                b.CoverKey, b.CategoryId, b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes,
+                b.Status, b.RejectionReason, b.RowVersion))
+            .SingleOrDefaultAsync(ct);
+
+    public Task<string?> GetReadablePdfKeyAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct)
+    {
+        var publicBooks = db.Books.Where(Book.IsPublic);
+        return db.Books.Where(b => b.Id == id)
+            .Where(b => isStaff || b.UploadedById == userId || publicBooks.Any(p => p.Id == b.Id))
+            .Select(b => b.PdfKey)
+            .SingleOrDefaultAsync(ct);
+    }
 
     public Task<Book?> FindAsync(Guid id, CancellationToken ct) =>
         db.Books.Include(b => b.Authors).SingleOrDefaultAsync(b => b.Id == id, ct);
+
+    public async Task<IReadOnlyCollection<string>> SlugsStartingWithAsync(string slug, CancellationToken ct) =>
+        await db.Books.Where(b => b.Slug.StartsWith(slug)).Select(b => b.Slug).ToHashSetAsync(ct);
+
+    public void Add(Book book) => db.Books.Add(book);
 
     /// <summary>Every word must appear in the title or in the name of one of the authors.</summary>
     private static IQueryable<Book> MatchWords(IQueryable<Book> books, string? search)

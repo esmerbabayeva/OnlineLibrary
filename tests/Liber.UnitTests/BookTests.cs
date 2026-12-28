@@ -4,7 +4,7 @@ namespace Liber.UnitTests;
 
 public class BookTests
 {
-    private static readonly Guid First = Guid.NewGuid(), Second = Guid.NewGuid(), Third = Guid.NewGuid();
+    private static readonly Guid First = Guid.NewGuid(), Second = Guid.NewGuid(), Third = Guid.NewGuid(), Moderator = Guid.NewGuid();
 
     private static BookInfo Info(params Guid[] authors) => new("Əli və Nino", "Təsvir", Guid.NewGuid(), "az", 1937, authors);
 
@@ -18,8 +18,40 @@ public class BookTests
         Assert.Equal(BookStatus.Pending, book.Status);
         Assert.False(Book.IsPublic.Compile()(book));
 
-        book.Approve(DateTime.UtcNow);
+        book.Approve(Moderator, DateTime.UtcNow);
         Assert.True(Book.IsPublic.Compile()(book));
+    }
+
+    [Fact]
+    public void Rejected_book_returns_to_the_queue_after_a_correction()
+    {
+        var book = Create(First);
+        book.Reject(Moderator, "Səhifələr çatmır", DateTime.UtcNow);
+        Assert.Equal((BookStatus.Rejected, "Səhifələr çatmır"), (book.Status, book.RejectionReason));
+
+        book.Resubmit(DateTime.UtcNow);
+        Assert.Equal((BookStatus.Pending, null), (book.Status, book.RejectionReason));
+        Assert.Equal(
+            [ModerationAction.Submitted, ModerationAction.Rejected, ModerationAction.Resubmitted], book.History.Select(h => h.Action));
+    }
+
+    [Fact]
+    public void Correcting_a_waiting_book_adds_nothing_to_its_history()
+    {
+        var book = Create(First);
+        book.Resubmit(DateTime.UtcNow);
+        Assert.Single(book.History);
+    }
+
+    [Fact]
+    public void Only_a_waiting_book_is_reviewed_and_an_approved_one_is_closed_to_its_uploader()
+    {
+        var book = Create(First);
+        book.Approve(Moderator, DateTime.UtcNow);
+        Assert.False(book.IsEditableByUploader);
+        Assert.Throws<InvalidOperationException>(() => book.Approve(Moderator, DateTime.UtcNow));
+        Assert.Throws<InvalidOperationException>(() => book.Reject(Moderator, "Səbəb", DateTime.UtcNow));
+        Assert.Throws<InvalidOperationException>(() => book.Resubmit(DateTime.UtcNow));
     }
 
     [Fact]

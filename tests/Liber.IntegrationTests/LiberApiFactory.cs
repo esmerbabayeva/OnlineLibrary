@@ -38,6 +38,7 @@ public sealed class LiberApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Smtp:Host", "");
         builder.UseSetting("Storage:Root", _storage);
         builder.UseSetting("RateLimits:AuthPerMinute", "100000");
+        builder.UseSetting("RateLimits:UploadsPerMinute", "100000");
         builder.UseSetting("Serilog:MinimumLevel:Default", "Fatal");
         builder.ConfigureTestServices(services => services.AddSingleton<IEmailQueue>(Emails));
     }
@@ -55,6 +56,11 @@ public sealed class LiberApiFactory : WebApplicationFactory<Program>, IAsyncLife
         if (Directory.Exists(_storage)) Directory.Delete(_storage, recursive: true);
         await base.DisposeAsync();
     }
+
+    public bool HasStoredFile(string folder, string key) => File.Exists(Path.Combine(_storage, folder, key));
+
+    public int CountStoredFiles(string folder) =>
+        Directory.Exists(Path.Combine(_storage, folder)) ? Directory.GetFiles(Path.Combine(_storage, folder)).Length : 0;
 
     public static string NewEmail() => $"user-{Guid.NewGuid():N}@example.com";
 

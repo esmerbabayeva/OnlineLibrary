@@ -47,7 +47,7 @@ public sealed class ManageAuthorsController(IAuthorService service) : ApiControl
         ToResponse(await service.UpdateAsync(id, request, ct));
 
     [HttpPut("{id:guid}/photo")]
-    [RequestSizeLimit(ImageRequestLimit)]
+    [MaxRequestSize(ImageRequestLimit)]
     [EndpointSummary("Müəllifin şəklini yüklə")]
     [EndpointDescription("JPG, PNG və ya WebP, maksimum 5 MB.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

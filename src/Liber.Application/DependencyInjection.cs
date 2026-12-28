@@ -3,8 +3,10 @@ using Liber.Application.Auth;
 using Liber.Application.Authors;
 using Liber.Application.Books;
 using Liber.Application.Categories;
+using Liber.Application.Files;
 using Liber.Application.Images;
 using Liber.Application.Profile;
+using Liber.Application.Uploads;
 using Liber.Application.Users;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +28,10 @@ public static class DependencyInjection
         services.AddScoped<IAuthorService, AuthorService>();
         services.AddScoped<IBookCatalogService, BookCatalogService>();
         services.AddScoped<IBookManagementService, BookManagementService>();
+        services.AddScoped<IBookFileService, BookFileService>();
+        services.AddScoped<IAuthorSuggestions, AuthorSuggestions>();
+        services.AddScoped<IPdfStore, PdfStore>();
+        services.AddScoped<IUploadService, UploadService>();
         return services;
     }
 }

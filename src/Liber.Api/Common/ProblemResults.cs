@@ -28,6 +28,9 @@ public static class ProblemResults
     public static ActionResult InvalidRequest() =>
         new ProblemActionResult(StatusCodes.Status400BadRequest, "request.invalid");
 
+    public static ActionResult RequestTooLarge() =>
+        new ProblemActionResult(StatusCodes.Status413PayloadTooLarge, "file.too_large");
+
     /// <summary>Every error response, including framework ones, carries an error code and a trace id.</summary>
     public static void Customize(ProblemDetailsContext context)
     {

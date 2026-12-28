@@ -2,6 +2,7 @@ using Liber.Application.Authors;
 using Liber.Application.Categories;
 using Liber.Application.Common;
 using Liber.Application.Images;
+using Liber.Application.Uploads;
 using Liber.Domain.Catalog;
 using Microsoft.Extensions.Logging;
 
@@ -14,7 +15,12 @@ public interface IBookRepository
     Task<BookFilters> GetFiltersAsync(CancellationToken ct);
     Task<PagedResult<ManagedBookListItem>> SearchAllAsync(ManagedBookListQuery query, CancellationToken ct);
     Task<ManagedBook?> GetManagedAsync(Guid id, CancellationToken ct);
+    Task<PagedResult<UploadListItem>> SearchUploadsAsync(Guid userId, UploadListQuery query, CancellationToken ct);
+    Task<UploadDetails?> GetUploadAsync(Guid userId, Guid id, CancellationToken ct);
+    Task<string?> GetReadablePdfKeyAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct);
     Task<Book?> FindAsync(Guid id, CancellationToken ct);
+    Task<IReadOnlyCollection<string>> SlugsStartingWithAsync(string slug, CancellationToken ct);
+    void Add(Book book);
 }
 
 public interface IBookCatalogService
@@ -30,6 +36,8 @@ public interface IBookManagementService
     Task<Result<ManagedBook>> GetAsync(Guid id, CancellationToken ct);
     Task<Result> UpdateAsync(Guid actorId, Guid id, UpdateBookRequest request, CancellationToken ct);
     Task<Result> SetCoverAsync(Guid id, Stream image, long size, CancellationToken ct);
+    Task<Result> ApproveAsync(Guid actorId, Guid id, ApproveBookRequest request, CancellationToken ct);
+    Task<Result> RejectAsync(Guid actorId, Guid id, RejectBookRequest request, CancellationToken ct);
     Task<Result> DeleteAsync(Guid actorId, Guid id, CancellationToken ct);
 }
 
@@ -48,6 +56,7 @@ public sealed class BookManagementService(
     IBookRepository repository,
     ICategoryRepository categories,
     IAuthorRepository authors,
+    IAuthorSuggestions suggestions,
     IUnitOfWork unitOfWork,
     IImageStore images,
     TimeProvider clock,
@@ -69,7 +78,9 @@ public sealed class BookManagementService(
         if (!await categories.ExistsAsync(request.CategoryId, ct)) return Errors.Books.CategoryInvalid;
         if (!await authors.AllExistAsync(request.AuthorIds, ct)) return Errors.Books.AuthorsInvalid;
 
-        book.Update(request.ToInfo());
+        book.Update(request.ToInfo(request.AuthorIds));
+        // A published book must not show an author whose page is still closed.
+        if (book.Status is BookStatus.Approved) await suggestions.ApproveAsync(request.AuthorIds, ct);
         // Marks the book itself as modified, so a change of authors alone is also seen by the version check.
         book.UpdatedUtc = clock.GetUtcNow().UtcDateTime;
         await unitOfWork.SaveChangesAsync(ct);
@@ -92,6 +103,22 @@ public sealed class BookManagementService(
         return Result.Success();
     }
 
+    public Task<Result> ApproveAsync(Guid actorId, Guid id, ApproveBookRequest request, CancellationToken ct) =>
+        ReviewAsync(id, request.RowVersion, async book =>
+        {
+            book.Approve(actorId, clock.GetUtcNow().UtcDateTime);
+            await suggestions.ApproveAsync(book.Authors.Select(link => link.AuthorId).ToList(), ct);
+            logger.LogInformation("User {ActorId} approved book {BookId}", actorId, id);
+        }, ct);
+
+    public Task<Result> RejectAsync(Guid actorId, Guid id, RejectBookRequest request, CancellationToken ct) =>
+        ReviewAsync(id, request.RowVersion, book =>
+        {
+            book.Reject(actorId, request.Reason.Trim(), clock.GetUtcNow().UtcDateTime);
+            logger.LogInformation("User {ActorId} rejected book {BookId}", actorId, id);
+            return Task.CompletedTask;
+        }, ct);
+
     public async Task<Result> DeleteAsync(Guid actorId, Guid id, CancellationToken ct)
     {
         var book = await repository.FindAsync(id, ct);
@@ -99,7 +126,21 @@ public sealed class BookManagementService(
 
         book.Delete();
         await unitOfWork.SaveChangesAsync(ct);
+        await suggestions.RemoveUnusedAsync(book.Authors.Select(link => link.AuthorId).ToList(), ct);
         logger.LogInformation("User {ActorId} deleted book {BookId}", actorId, id);
+        return Result.Success();
+    }
+
+    /// <summary>The version check makes sure the decision is about the very file and text that were on the reviewer's screen.</summary>
+    private async Task<Result> ReviewAsync(Guid id, byte[] rowVersion, Func<Book, Task> decide, CancellationToken ct)
+    {
+        var book = await repository.FindAsync(id, ct);
+        if (book is null) return Errors.Books.NotFound;
+        if (book.IsStale(rowVersion)) return Errors.Entities.Changed;
+        if (book.Status is not BookStatus.Pending) return Errors.Books.NotPending;
+
+        await decide(book);
+        await unitOfWork.SaveChangesAsync(ct);
         return Result.Success();
     }
 }

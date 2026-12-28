@@ -79,6 +79,18 @@ internal sealed class BookConfiguration : BaseEntityConfiguration<Book>
     }
 }
 
+internal sealed class BookModerationLogConfiguration : IEntityTypeConfiguration<BookModerationLog>
+{
+    public void Configure(EntityTypeBuilder<BookModerationLog> builder)
+    {
+        builder.ToTable("BookModerationLogs");
+        builder.Property(l => l.Reason).HasMaxLength(1000);
+        builder.HasOne<Book>().WithMany(b => b.History).HasForeignKey(l => l.BookId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(l => l.Actor).WithMany().HasForeignKey(l => l.ActorId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(l => new { l.BookId, l.CreatedUtc });
+    }
+}
+
 internal sealed class BookAuthorConfiguration : IEntityTypeConfiguration<BookAuthor>
 {
     public void Configure(EntityTypeBuilder<BookAuthor> builder)

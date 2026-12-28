@@ -47,6 +47,19 @@ internal sealed class AuthorRepository(LiberDbContext db) : IAuthorRepository
     public async Task<bool> AllExistAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct) =>
         await db.Authors.CountAsync(a => ids.Contains(a.Id), ct) == ids.Count;
 
+    public async Task<bool> AllSelectableAsync(
+        IReadOnlyCollection<Guid> ids, IReadOnlyCollection<Guid> alreadyLinked, CancellationToken ct) =>
+        await db.Authors.CountAsync(a => ids.Contains(a.Id) && (a.IsApproved || alreadyLinked.Contains(a.Id)), ct) == ids.Count;
+
+    public async Task<Guid?> FindIdByNameAsync(string searchName, CancellationToken ct) =>
+        await db.Authors.Where(a => a.SearchName == searchName).OrderByDescending(a => a.IsApproved).ThenBy(a => a.CreatedUtc)
+            .Select(a => (Guid?)a.Id).FirstOrDefaultAsync(ct);
+
+    public async Task<IReadOnlyList<Author>> FindSuggestionsAsync(IReadOnlyCollection<Guid> ids, bool unusedOnly, CancellationToken ct) =>
+        await db.Authors.Where(a => ids.Contains(a.Id) && !a.IsApproved)
+            .Where(a => !unusedOnly || !db.Books.Any(b => b.Authors.Any(l => l.AuthorId == a.Id)))
+            .ToListAsync(ct);
+
     public Task<bool> HasBooksAsync(Guid id, CancellationToken ct) =>
         db.Books.AnyAsync(b => b.Authors.Any(l => l.AuthorId == id), ct);
 

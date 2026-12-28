@@ -13,6 +13,11 @@ public interface IAuthorRepository
     Task<AuthorDto?> GetByIdAsync(Guid id, CancellationToken ct);
     Task<Author?> FindAsync(Guid id, CancellationToken ct);
     Task<bool> AllExistAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct);
+
+    /// <summary>True when every id is an approved author or is already on the book being edited.</summary>
+    Task<bool> AllSelectableAsync(IReadOnlyCollection<Guid> ids, IReadOnlyCollection<Guid> alreadyLinked, CancellationToken ct);
+    Task<Guid?> FindIdByNameAsync(string searchName, CancellationToken ct);
+    Task<IReadOnlyList<Author>> FindSuggestionsAsync(IReadOnlyCollection<Guid> ids, bool unusedOnly, CancellationToken ct);
     Task<bool> HasBooksAsync(Guid id, CancellationToken ct);
     Task<IReadOnlyCollection<string>> SlugsStartingWithAsync(string slug, CancellationToken ct);
     void Add(Author author);

@@ -1,4 +1,6 @@
 using Liber.Application.Auth;
+using Liber.Application.Authors;
+using Liber.Application.Uploads;
 using Liber.Application.Users;
 
 namespace Liber.UnitTests;
@@ -34,6 +36,25 @@ public class ValidatorTests
         var result = new RegisterRequestValidator().Validate(new RegisterRequest(null!, null!, null!, null!));
         Assert.Equal(4, result.Errors.Count);
     }
+
+    [Theory]
+    [InlineData("Çingiz Abdullayev", null)]
+    [InlineData("?!", "validation.author_name")]
+    [InlineData(null, "validation.author_name")]
+    public void Suggested_author_needs_a_real_name(string? name, string? expectedCode) =>
+        Assert.Equal(expectedCode, UploadErrors([new UploadAuthor(null, name)], true).SingleOrDefault());
+
+    [Fact]
+    public void Upload_needs_authors_and_confirmed_rights()
+    {
+        Assert.Equal(["validation.rights_required", "validation.author_required"], UploadErrors(null!, false));
+        Assert.Equal(["validation.too_many_authors"], UploadErrors([.. Enumerable.Repeat(new UploadAuthor(Guid.NewGuid(), null), 11)], true));
+    }
+
+    private static string[] UploadErrors(UploadAuthor[] authors, bool rightsConfirmed) =>
+        new UploadBookRequestValidator(TimeProvider.System)
+            .Validate(new UploadBookRequest("Kitab", "Təsvir", Guid.NewGuid(), "az", 2020, authors, rightsConfirmed))
+            .Errors.Select(e => e.ErrorCode).ToArray();
 
     [Theory]
     [InlineData(0, 20)]

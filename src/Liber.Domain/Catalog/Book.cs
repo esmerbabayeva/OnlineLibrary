@@ -26,20 +26,19 @@ public sealed class Book : BaseEntity
         book => book.Status == BookStatus.Approved && !book.IsHidden;
 
     private readonly List<BookAuthor> _authors = [];
+    private readonly List<BookModerationLog> _history = [];
 
     private Book() { }
 
     public Book(string slug, BookInfo info, PdfFile pdf, string coverKey, Guid uploadedById, DateTime rightsConfirmedUtc)
     {
         Slug = slug;
-        PdfKey = pdf.Key;
-        PdfSizeBytes = pdf.SizeBytes;
-        PdfSha256 = pdf.Sha256;
-        PageCount = pdf.PageCount;
         CoverKey = coverKey;
         UploadedById = uploadedById;
         RightsConfirmedUtc = rightsConfirmedUtc;
         Update(info);
+        ReplacePdf(pdf);
+        Log(ModerationAction.Submitted, uploadedById, rightsConfirmedUtc);
     }
 
     public string Slug { get; private set; } = string.Empty;
@@ -73,6 +72,10 @@ public sealed class Book : BaseEntity
     public int DownloadCount { get; private set; }
 
     public IReadOnlyCollection<BookAuthor> Authors => _authors;
+    public IReadOnlyCollection<BookModerationLog> History => _history;
+
+    /// <summary>Once approved, a book changes only through the staff.</summary>
+    public bool IsEditableByUploader => Status is not BookStatus.Approved;
 
     public void Update(BookInfo info)
     {
@@ -85,12 +88,49 @@ public sealed class Book : BaseEntity
         SetAuthors(info.AuthorIds);
     }
 
-    public void Approve(DateTime utcNow)
+    public void ReplacePdf(PdfFile pdf)
     {
-        Status = BookStatus.Approved;
-        RejectionReason = null;
-        ApprovedUtc = utcNow;
+        PdfKey = pdf.Key;
+        PdfSizeBytes = pdf.SizeBytes;
+        PdfSha256 = pdf.Sha256;
+        PageCount = pdf.PageCount;
     }
+
+    public void Approve(Guid actorId, DateTime utcNow)
+    {
+        RequirePending();
+        Status = BookStatus.Approved;
+        ApprovedUtc = utcNow;
+        Log(ModerationAction.Approved, actorId, utcNow);
+    }
+
+    public void Reject(Guid actorId, string reason, DateTime utcNow)
+    {
+        RequirePending();
+        Status = BookStatus.Rejected;
+        RejectionReason = reason;
+        Log(ModerationAction.Rejected, actorId, utcNow, reason);
+    }
+
+    /// <summary>Saves the uploader's correction. A rejected book returns to the queue, a waiting one keeps its place.</summary>
+    public void Resubmit(DateTime utcNow)
+    {
+        if (!IsEditableByUploader) throw new InvalidOperationException("An approved book cannot be resubmitted.");
+        RightsConfirmedUtc = utcNow;
+        if (Status is BookStatus.Pending) return;
+
+        Status = BookStatus.Pending;
+        RejectionReason = null;
+        Log(ModerationAction.Resubmitted, UploadedById, utcNow);
+    }
+
+    private void RequirePending()
+    {
+        if (Status is not BookStatus.Pending) throw new InvalidOperationException($"A book cannot be reviewed while it is {Status}.");
+    }
+
+    private void Log(ModerationAction action, Guid actorId, DateTime utcNow, string? reason = null) =>
+        _history.Add(new BookModerationLog { ActorId = actorId, Action = action, Reason = reason, CreatedUtc = utcNow });
 
     private void SetAuthors(IReadOnlyList<Guid> authorIds)
     {

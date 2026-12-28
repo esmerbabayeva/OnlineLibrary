@@ -31,21 +31,60 @@ public sealed record BookListQuery(
 
 public sealed record ManagedBookListItem(
     Guid Id, string Slug, string Title, IReadOnlyList<AuthorRef> Authors, string CoverKey, CategoryRef Category,
-    BookStatus Status, bool IsHidden, DateTime CreatedUtc);
+    BookStatus Status, bool IsHidden, string UploadedBy, DateTime CreatedUtc);
+
+public sealed record BookAuthorItem(Guid Id, string Name, bool IsApproved);
+
+public sealed record ModerationEntry(ModerationAction Action, string Actor, string? Reason, DateTime CreatedUtc);
 
 public sealed record ManagedBook(
-    Guid Id, string Slug, string Title, string Description, IReadOnlyList<AuthorRef> Authors, string CoverKey, Guid CategoryId,
-    string LanguageCode, short? PublishedYear, int PageCount, long PdfSizeBytes, BookStatus Status, bool IsHidden, byte[] RowVersion);
+    Guid Id, string Slug, string Title, string Description, IReadOnlyList<BookAuthorItem> Authors, string CoverKey, Guid CategoryId,
+    CategoryRef Category, string LanguageCode, short? PublishedYear, int PageCount, long PdfSizeBytes, BookStatus Status, bool IsHidden,
+    string UploadedBy, DateTime RightsConfirmedUtc, DateTime CreatedUtc, IReadOnlyList<ModerationEntry> History, byte[] RowVersion);
+
+public enum ManagedBookSort
+{
+    Newest,
+    Oldest
+}
 
 public sealed record ManagedBookListQuery(
-    string? Search = null, string? Category = null, BookStatus? Status = null, int Page = 1, int PageSize = 20) : IPagedQuery;
+    string? Search = null, string? Category = null, BookStatus? Status = null, ManagedBookSort Sort = ManagedBookSort.Newest,
+    int Page = 1, int PageSize = 20) : IPagedQuery;
+
+/// <summary>What every form that describes a book must contain.</summary>
+public interface IBookFields
+{
+    string Title { get; }
+    string Description { get; }
+    Guid CategoryId { get; }
+    string LanguageCode { get; }
+    int? PublishedYear { get; }
+}
 
 public sealed record UpdateBookRequest(
     string Title, string Description, Guid CategoryId, string LanguageCode, int? PublishedYear, IReadOnlyList<Guid> AuthorIds,
-    byte[] RowVersion)
+    byte[] RowVersion) : IBookFields;
+
+public sealed record ApproveBookRequest(byte[] RowVersion);
+
+public sealed record RejectBookRequest(string Reason, byte[] RowVersion);
+
+internal static class BookFields
 {
-    internal BookInfo ToInfo() =>
-        new(Title.Trim(), Description.Trim(), CategoryId, LanguageCode, PublishedYear, AuthorIds);
+    public const int MaxAuthors = 10;
+
+    public static BookInfo ToInfo(this IBookFields form, IReadOnlyList<Guid> authorIds) => new(
+        form.Title.Trim(), form.Description.Trim(), form.CategoryId, form.LanguageCode, form.PublishedYear, authorIds);
+
+    public static void AddBookFields<T>(this AbstractValidator<T> validator, TimeProvider clock) where T : IBookFields
+    {
+        validator.RuleFor(x => x.Title).RequiredText(250);
+        validator.RuleFor(x => x.Description).RequiredText(4000);
+        validator.RuleFor(x => x.CategoryId).NotEmpty().WithErrorCode("validation.required");
+        validator.RuleFor(x => x.LanguageCode).Must(code => BookLanguages.All.Contains(code)).WithErrorCode("validation.language");
+        validator.RuleFor(x => x.PublishedYear).InclusiveBetween(1, clock.GetUtcNow().Year).WithErrorCode("validation.year");
+    }
 }
 
 public sealed class BookListQueryValidator : AbstractValidator<BookListQuery>
@@ -67,14 +106,15 @@ public sealed class UpdateBookRequestValidator : AbstractValidator<UpdateBookReq
 {
     public UpdateBookRequestValidator(TimeProvider clock)
     {
-        RuleFor(x => x.Title).RequiredText(250);
-        RuleFor(x => x.Description).RequiredText(4000);
-        RuleFor(x => x.CategoryId).NotEmpty().WithErrorCode("validation.required");
-        RuleFor(x => x.LanguageCode).Must(code => BookLanguages.All.Contains(code)).WithErrorCode("validation.language");
-        RuleFor(x => x.PublishedYear).InclusiveBetween(1, clock.GetUtcNow().Year).WithErrorCode("validation.year");
+        this.AddBookFields(clock);
         RuleFor(x => x.AuthorIds).Cascade(CascadeMode.Stop)
             .NotEmpty().WithErrorCode("validation.author_required")
-            .Must(ids => ids.Count <= 10).WithErrorCode("validation.too_many_authors")
+            .Must(ids => ids.Count <= BookFields.MaxAuthors).WithErrorCode("validation.too_many_authors")
             .Must(ids => ids.Distinct().Count() == ids.Count).WithErrorCode("book.authors_invalid");
     }
+}
+
+public sealed class RejectBookRequestValidator : AbstractValidator<RejectBookRequest>
+{
+    public RejectBookRequestValidator() => RuleFor(x => x.Reason).RequiredText(1000);
 }

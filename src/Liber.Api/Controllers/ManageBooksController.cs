@@ -38,7 +38,7 @@ public sealed class ManageBooksController(IBookManagementService service) : ApiC
         ToResponse(await service.UpdateAsync(CurrentUserId, id, request, ct));
 
     [HttpPut("{id:guid}/cover")]
-    [RequestSizeLimit(ImageRequestLimit)]
+    [MaxRequestSize(ImageRequestLimit)]
     [EndpointSummary("Üz qabığını dəyiş")]
     [EndpointDescription("JPG, PNG və ya WebP, maksimum 5 MB.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -49,6 +49,25 @@ public sealed class ManageBooksController(IBookManagementService service) : ApiC
         await using var stream = file.OpenReadStream();
         return ToResponse(await service.SetCoverAsync(id, stream, file.Length, ct));
     }
+
+    [HttpPost("{id:guid}/approve")]
+    [EndpointSummary("Kitabı təsdiqlə")]
+    [EndpointDescription("Yalnız gözləyən kitab üçün. rowVersion baxılan kitabdan götürülür: yükləyən arada nəyisə dəyişibsə, 409 qaytarılır. Kitabın yeni müəllifləri də görünən olur.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Approve(Guid id, ApproveBookRequest request, CancellationToken ct) =>
+        ToResponse(await service.ApproveAsync(CurrentUserId, id, request, ct));
+
+    [HttpPost("{id:guid}/reject")]
+    [EndpointSummary("Kitabı rədd et")]
+    [EndpointDescription("Səbəb məcburidir və kitabı yükləyənə göstərilir.")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Reject(Guid id, RejectBookRequest request, CancellationToken ct) =>
+        ToResponse(await service.RejectAsync(CurrentUserId, id, request, ct));
 
     [HttpDelete("{id:guid}")]
     [EndpointSummary("Kitabı sil")]
