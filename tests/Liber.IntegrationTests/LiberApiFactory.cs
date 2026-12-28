@@ -34,6 +34,7 @@ public sealed class LiberApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Jwt:Key", new string('k', 48));
         builder.UseSetting("Seed:AdminEmail", AdminEmail);
         builder.UseSetting("Seed:AdminPassword", Password);
+        builder.UseSetting("Seed:SampleData", "false");
         builder.UseSetting("Smtp:Host", "");
         builder.UseSetting("Storage:Root", _storage);
         builder.UseSetting("RateLimits:AuthPerMinute", "100000");

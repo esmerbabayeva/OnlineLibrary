@@ -1,4 +1,5 @@
 using Liber.Domain.Users;
+using Liber.Infrastructure.Samples;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +22,9 @@ public sealed class DatabaseInitializer(
         if (migrate) await scope.ServiceProvider.GetRequiredService<LiberDbContext>().Database.MigrateAsync(ct);
         await initializer.SeedRolesAsync();
         await initializer.SeedAdminAsync();
+
+        if (scope.ServiceProvider.GetRequiredService<IConfiguration>().GetValue<bool>("Seed:SampleData"))
+            await ActivatorUtilities.CreateInstance<SampleCatalogSeeder>(scope.ServiceProvider).RunAsync(ct);
     }
 
     private async Task SeedRolesAsync()
