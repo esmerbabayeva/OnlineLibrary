@@ -42,6 +42,12 @@ npm run dev --prefix client
 
 Baza, rollar və ilk admin API işə düşəndə yaradılır. SMTP qurulmayıbsa, emaillər `src/Liber.Api/App_Data/emails` qovluğuna HTML fayl kimi yazılır.
 
+## Nümunə məlumat
+
+Baza boşdursa, API ilk dəfə işə düşəndə 30 kitab, 21 müəllif və 9 kateqoriya əlavə edir. Əsərlər və müəlliflər gerçəkdir, üz qabıqları proqramla çəkilir. PDF faylları kitabın mətni deyil, yalnız sınaq üçün qısa nümunədir. Endirmə sayları da nümunədir.
+
+Nümunə məlumat yalnız `Development` mühitində yaranır. Söndürmək üçün `src/Liber.Api/appsettings.Development.json` faylında `Seed:SampleData` dəyərini `false` et.
+
 ## Testlər
 
 ```powershell

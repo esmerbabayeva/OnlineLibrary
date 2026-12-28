@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1 təsdiqlənib (29.12.2026). Mərhələ 2 hazırdır, yoxlama gözləyir.
+**Status:** Mərhələ 1 və 2 təsdiqlənib (29.12.2026). Mərhələ 3 hazırdır, yoxlama gözləyir.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
