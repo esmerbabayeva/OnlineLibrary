@@ -34,6 +34,12 @@ public static class Errors
         public static readonly Error CoverRequired = new("book.cover_required", ErrorType.Validation);
     }
 
+    public static class Reviews
+    {
+        public static readonly Error NotFound = new("review.not_found", ErrorType.NotFound);
+        public static readonly Error Hidden = new("review.hidden", ErrorType.Conflict);
+    }
+
     public static class Authors
     {
         public static readonly Error NotFound = new("author.not_found", ErrorType.NotFound);

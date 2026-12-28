@@ -18,9 +18,6 @@ public sealed record PdfFile(string Key, long SizeBytes, string Sha256, int Page
 
 public sealed class Book : BaseEntity
 {
-    /// <summary>The score of a book without ratings: the average that new ratings are weighed against.</summary>
-    public const decimal NeutralRatingScore = 3.5m;
-
     /// <summary>The only definition of what readers may see.</summary>
     public static readonly Expression<Func<Book, bool>> IsPublic =
         book => book.Status == BookStatus.Approved && !book.IsHidden;
@@ -36,6 +33,7 @@ public sealed class Book : BaseEntity
         CoverKey = coverKey;
         UploadedById = uploadedById;
         RightsConfirmedUtc = rightsConfirmedUtc;
+        Stats = new BookStats();
         Update(info);
         ReplacePdf(pdf);
         Log(ModerationAction.Submitted, uploadedById, rightsConfirmedUtc);
@@ -66,10 +64,7 @@ public sealed class Book : BaseEntity
     public bool IsHidden { get; private set; }
     public string? HiddenReason { get; private set; }
 
-    public decimal RatingAverage { get; private set; }
-    public int RatingCount { get; private set; }
-    public decimal RatingScore { get; private set; } = NeutralRatingScore;
-    public int DownloadCount { get; private set; }
+    public BookStats Stats { get; private set; } = null!;
 
     public IReadOnlyCollection<BookAuthor> Authors => _authors;
     public IReadOnlyCollection<BookModerationLog> History => _history;

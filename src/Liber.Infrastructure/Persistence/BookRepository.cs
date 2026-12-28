@@ -15,7 +15,7 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
 
     public Task<PagedResult<BookListItem>> SearchPublicAsync(BookListQuery query, CancellationToken ct)
     {
-        var books = MatchWords(PublicBooks, query.Search);
+        var books = PublicBooks.MatchWords(query.Search);
         if (query.Category is not null) books = books.Where(b => b.Category.Slug == query.Category);
         if (query.Author is not null) books = books.Where(b => b.Authors.Any(l => l.Author.Slug == query.Author));
         if (query.Language is not null) books = books.Where(b => b.LanguageCode == query.Language);
@@ -24,19 +24,13 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
 
         var sorted = query.Sort switch
         {
-            BookSort.Rating => books.OrderByDescending(b => b.RatingScore).ThenByDescending(b => b.RatingCount),
-            BookSort.Downloads => books.OrderByDescending(b => b.DownloadCount).ThenByDescending(b => b.RatingScore),
+            BookSort.Rating => books.OrderByDescending(b => b.Stats.RatingScore).ThenByDescending(b => b.Stats.RatingCount),
+            BookSort.Downloads => books.OrderByDescending(b => b.Stats.DownloadCount).ThenByDescending(b => b.Stats.RatingScore),
             BookSort.Title => books.OrderBy(b => b.SearchTitle),
             _ => books.OrderByDescending(b => b.ApprovedUtc)
         };
 
-        return sorted.ThenBy(b => b.Id)
-            .Select(b => new BookListItem(
-                b.Id, b.Slug, b.Title,
-                b.Authors.OrderBy(l => l.SortOrder).Select(l => new AuthorRef(l.Author.Id, l.Author.Slug, l.Author.FullName)).ToList(),
-                b.CoverKey, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
-                b.LanguageCode, b.PublishedYear, b.RatingAverage, b.RatingCount, b.DownloadCount))
-            .ToPageAsync(query, ct);
+        return sorted.ThenBy(b => b.Id).ToListItems().ToPageAsync(query, ct);
     }
 
     public Task<BookDetails?> GetPublicAsync(string slug, CancellationToken ct) =>
@@ -46,7 +40,7 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
                 b.Authors.OrderBy(l => l.SortOrder).Select(l => new AuthorRef(l.Author.Id, l.Author.Slug, l.Author.FullName)).ToList(),
                 b.CoverKey, new CategoryRef(b.Category.Slug, b.Category.NameAz, b.Category.NameEn),
                 b.LanguageCode, b.PublishedYear, b.PageCount, b.PdfSizeBytes,
-                b.RatingAverage, b.RatingCount, b.DownloadCount, b.UploadedBy.FullName, b.ApprovedUtc!.Value))
+                b.Stats.RatingAverage, b.Stats.RatingCount, b.Stats.DownloadCount, b.UploadedBy.FullName, b.ApprovedUtc!.Value))
             .SingleOrDefaultAsync(ct);
 
     public async Task<BookFilters> GetFiltersAsync(CancellationToken ct)
@@ -60,7 +54,7 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
 
     public Task<PagedResult<ManagedBookListItem>> SearchAllAsync(ManagedBookListQuery query, CancellationToken ct)
     {
-        var books = MatchWords(db.Books.AsNoTracking(), query.Search);
+        var books = db.Books.AsNoTracking().MatchWords(query.Search);
         if (query.Category is not null) books = books.Where(b => b.Category.Slug == query.Category);
         if (query.Status is { } status) books = books.Where(b => b.Status == status);
 
@@ -92,7 +86,7 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
 
     public Task<PagedResult<UploadListItem>> SearchUploadsAsync(Guid userId, UploadListQuery query, CancellationToken ct)
     {
-        var books = MatchWords(db.Books.AsNoTracking().Where(b => b.UploadedById == userId), query.Search);
+        var books = db.Books.AsNoTracking().Where(b => b.UploadedById == userId).MatchWords(query.Search);
         if (query.Status is { } status) books = books.Where(b => b.Status == status);
 
         return books.OrderByDescending(b => b.CreatedUtc).ThenBy(b => b.Id)
@@ -113,13 +107,33 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
                 b.Status, b.RejectionReason, b.RowVersion))
             .SingleOrDefaultAsync(ct);
 
-    public Task<string?> GetReadablePdfKeyAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct)
+    public Task<bool> IsPublicAsync(Guid id, CancellationToken ct) => PublicBooks.AnyAsync(b => b.Id == id, ct);
+
+    public Task<StoredPdf?> GetReadablePdfAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct)
     {
         var publicBooks = db.Books.Where(Book.IsPublic);
         return db.Books.Where(b => b.Id == id)
-            .Where(b => isStaff || b.UploadedById == userId || publicBooks.Any(p => p.Id == b.Id))
-            .Select(b => b.PdfKey)
+            .Select(b => new { b.PdfKey, b.Title, b.UploadedById, IsPublic = publicBooks.Any(p => p.Id == b.Id) })
+            .Where(b => isStaff || b.UploadedById == userId || b.IsPublic)
+            .Select(b => new StoredPdf(b.PdfKey, b.Title, b.IsPublic))
             .SingleOrDefaultAsync(ct);
+    }
+
+    public async Task CountDownloadAsync(Guid id, Guid userId, DateTime utcNow, CancellationToken ct)
+    {
+        // The range lock makes two simultaneous first downloads of one reader count once.
+        var isFirst = await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO BookDownloads (UserId, BookId, FirstDownloadedUtc, LastDownloadedUtc)
+            SELECT {userId}, {id}, {utcNow}, {utcNow}
+            WHERE NOT EXISTS (SELECT 1 FROM BookDownloads WITH (UPDLOCK, HOLDLOCK) WHERE UserId = {userId} AND BookId = {id})
+            """, ct) == 1;
+
+        if (isFirst)
+            await db.BookStats.Where(s => s.BookId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(s => s.DownloadCount, s => s.DownloadCount + 1), ct);
+        else
+            await db.BookDownloads.Where(d => d.UserId == userId && d.BookId == id)
+                .ExecuteUpdateAsync(set => set.SetProperty(d => d.LastDownloadedUtc, utcNow), ct);
     }
 
     public Task<Book?> FindAsync(Guid id, CancellationToken ct) =>
@@ -129,12 +143,4 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
         await db.Books.Where(b => b.Slug.StartsWith(slug)).Select(b => b.Slug).ToHashSetAsync(ct);
 
     public void Add(Book book) => db.Books.Add(book);
-
-    /// <summary>Every word must appear in the title or in the name of one of the authors.</summary>
-    private static IQueryable<Book> MatchWords(IQueryable<Book> books, string? search)
-    {
-        foreach (var word in SearchText.Words(search))
-            books = books.Where(b => b.SearchTitle.Contains(word) || b.Authors.Any(l => l.Author.SearchName.Contains(word)));
-        return books;
-    }
 }

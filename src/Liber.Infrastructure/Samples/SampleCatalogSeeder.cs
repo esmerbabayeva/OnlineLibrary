@@ -60,7 +60,8 @@ public sealed class SampleCatalogSeeder(
             var book = new Book(slug, info, pdf, coverKey, uploaderId, now);
             // A shuffled but repeatable order, so "newest" does not simply repeat the list above.
             book.Approve(uploaderId, now.AddHours(-(index * 11 % SampleCatalog.Books.Length + 1)));
-            db.Books.Add(book).Property(b => b.DownloadCount).CurrentValue = sample.Downloads;
+            db.Books.Add(book);
+            db.Entry(book.Stats).Property(s => s.DownloadCount).CurrentValue = sample.Downloads;
         }
         await db.SaveChangesAsync(ct);
     }

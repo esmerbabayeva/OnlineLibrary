@@ -1,0 +1,45 @@
+using Liber.Domain.Catalog;
+using Liber.Domain.Common;
+using Liber.Infrastructure.Persistence;
+using Liber.Application.Common;
+using Liber.Tests;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Liber.IntegrationTests;
+
+internal static class TestBooks
+{
+    private static readonly PartialDate Unknown = new(null, null, null);
+
+    /// <summary>Adds an approved book with a real PDF behind it.</summary>
+    public static async Task<Book> AddPublishedBookAsync(this LiberApiFactory api, string title = "Sınaq kitabı")
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<LiberDbContext>();
+        var storage = scope.ServiceProvider.GetRequiredService<IFileStorage>();
+        var mark = Guid.NewGuid().ToString("N")[..8];
+
+        var category = db.Categories.Add(new Category { Slug = $"c-{mark}", NameAz = $"Bölmə {mark}", NameEn = $"Section {mark}", Icon = "book-open" }).Entity;
+        var author = db.Authors.Add(new Author($"a-{mark}", new AuthorInfo($"Müəllif {mark}", null, null, null, Unknown, Unknown), true)).Entity;
+        await db.SaveChangesAsync();
+
+        var pdf = TestPdf.Create(pages: 2);
+        var key = await storage.SaveAsync(StorageFolders.Books, ".pdf", new MemoryStream(pdf), CancellationToken.None);
+        var admin = await db.Users.Where(u => u.Email == LiberApiFactory.AdminEmail).Select(u => u.Id).SingleAsync();
+        var book = new Book($"b-{mark}", new BookInfo($"{title} {mark}", "Təsvir", category.Id, "az", 1990, [author.Id]),
+            new PdfFile(key, pdf.Length, new string('0', 64), 2), "x.webp", admin, DateTime.UtcNow);
+        book.Approve(admin, DateTime.UtcNow);
+        db.Books.Add(book);
+        await db.SaveChangesAsync();
+        return book;
+    }
+
+    public static async Task ChangeBookAsync(this LiberApiFactory api, Guid id, Action<Book> change)
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<LiberDbContext>();
+        change(await db.Books.SingleAsync(b => b.Id == id));
+        await db.SaveChangesAsync();
+    }
+}

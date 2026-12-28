@@ -3,14 +3,15 @@ using Liber.Application.Authors;
 using Liber.Application.Books;
 using Liber.Application.Categories;
 using Liber.Application.Common;
+using Liber.Application.Reviews;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Liber.Api.Controllers;
 
 [Route(Prefix)]
 [Tags("Kataloq")]
-public sealed class CatalogController(IBookCatalogService books, IAuthorService authors, ICategoryService categories)
-    : ApiController
+public sealed class CatalogController(
+    IBookCatalogService books, IAuthorService authors, ICategoryService categories, IReviewService reviews) : ApiController
 {
     [HttpGet("books")]
     [EndpointSummary("Kitab siyahısı")]
@@ -26,6 +27,14 @@ public sealed class CatalogController(IBookCatalogService books, IAuthorService 
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<BookDetails>> GetBook(string slug, CancellationToken ct) =>
         ToResponse(await books.GetAsync(slug, ct));
+
+    [HttpGet("books/{id:guid}/reviews")]
+    [EndpointSummary("Kitabın rəyləri")]
+    [EndpointDescription("Yalnız mətni olan və gizlədilməmiş rəylər, yenidən köhnəyə.")]
+    [ProducesResponseType<PagedResult<ReviewItem>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PagedResult<ReviewItem>>> SearchReviews(Guid id, [FromQuery] ReviewListQuery query, CancellationToken ct) =>
+        await reviews.SearchPublicAsync(id, query, ct);
 
     [HttpGet("book-filters")]
     [EndpointSummary("Filtr üçün mövcud dillər və illər")]

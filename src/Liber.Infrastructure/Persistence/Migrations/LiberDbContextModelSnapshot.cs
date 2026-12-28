@@ -134,9 +134,6 @@ namespace Liber.Infrastructure.Persistence.Migrations
                         .HasMaxLength(4000)
                         .HasColumnType("nvarchar(4000)");
 
-                    b.Property<int>("DownloadCount")
-                        .HasColumnType("int");
-
                     b.Property<string>("HiddenReason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -173,17 +170,6 @@ namespace Liber.Infrastructure.Persistence.Migrations
 
                     b.Property<short?>("PublishedYear")
                         .HasColumnType("smallint");
-
-                    b.Property<decimal>("RatingAverage")
-                        .HasPrecision(3, 2)
-                        .HasColumnType("decimal(3,2)");
-
-                    b.Property<int>("RatingCount")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("RatingScore")
-                        .HasPrecision(6, 4)
-                        .HasColumnType("decimal(6,4)");
 
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(1000)
@@ -227,13 +213,9 @@ namespace Liber.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("DownloadCount");
-
                     b.HasIndex("LanguageCode");
 
                     b.HasIndex("PublishedYear");
-
-                    b.HasIndex("RatingScore");
 
                     b.HasIndex("SearchTitle");
 
@@ -297,6 +279,41 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.ToTable("BookModerationLogs", (string)null);
                 });
 
+            modelBuilder.Entity("Liber.Domain.Catalog.BookStats", b =>
+                {
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("DownloadCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("RatingAverage")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)")
+                        .HasComputedColumnSql("CONVERT(decimal(3,2), CASE WHEN [RatingCount] = 0 THEN 0 ELSE CONVERT(decimal(18,4), [RatingSum]) / [RatingCount] END)", true);
+
+                    b.Property<int>("RatingCount")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("RatingScore")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasPrecision(6, 4)
+                        .HasColumnType("decimal(6,4)")
+                        .HasComputedColumnSql("CONVERT(decimal(6,4), (17.5 + [RatingSum]) / (5 + [RatingCount]))", true);
+
+                    b.Property<int>("RatingSum")
+                        .HasColumnType("int");
+
+                    b.HasKey("BookId");
+
+                    b.HasIndex("DownloadCount");
+
+                    b.HasIndex("RatingScore");
+
+                    b.ToTable("BookStats", (string)null);
+                });
+
             modelBuilder.Entity("Liber.Domain.Catalog.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -358,6 +375,100 @@ namespace Liber.Infrastructure.Persistence.Migrations
                         .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("Categories");
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.BookDownload", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("FirstDownloadedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("LastDownloadedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "BookId");
+
+                    b.HasIndex("BookId");
+
+                    b.HasIndex("FirstDownloadedUtc");
+
+                    b.ToTable("BookDownloads");
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.Favorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "BookId");
+
+                    b.HasIndex("BookId");
+
+                    b.ToTable("Favorites");
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.Review", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("BookId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("bit");
+
+                    b.Property<byte>("Rating")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateTime?>("UpdatedUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedUtc");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("BookId", "UserId")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
+                    b.ToTable("Reviews", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reviews_Rating", "[Rating] BETWEEN 1 AND 5");
+                        });
                 });
 
             modelBuilder.Entity("Liber.Domain.Users.AppUser", b =>
@@ -673,6 +784,64 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.Navigation("Actor");
                 });
 
+            modelBuilder.Entity("Liber.Domain.Catalog.BookStats", b =>
+                {
+                    b.HasOne("Liber.Domain.Catalog.Book", null)
+                        .WithOne("Stats")
+                        .HasForeignKey("Liber.Domain.Catalog.BookStats", "BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.BookDownload", b =>
+                {
+                    b.HasOne("Liber.Domain.Catalog.Book", null)
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Liber.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.Favorite", b =>
+                {
+                    b.HasOne("Liber.Domain.Catalog.Book", null)
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Liber.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.Review", b =>
+                {
+                    b.HasOne("Liber.Domain.Catalog.Book", "Book")
+                        .WithMany()
+                        .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Liber.Domain.Users.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Book");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Liber.Domain.Users.RefreshToken", b =>
                 {
                     b.HasOne("Liber.Domain.Users.AppUser", null)
@@ -738,6 +907,9 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.Navigation("Authors");
 
                     b.Navigation("History");
+
+                    b.Navigation("Stats")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

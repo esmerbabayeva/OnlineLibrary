@@ -4,7 +4,9 @@ using Liber.Application.Books;
 using Liber.Application.Categories;
 using Liber.Application.Common;
 using Liber.Application.Emails;
+using Liber.Application.Favorites;
 using Liber.Application.Files;
+using Liber.Application.Reviews;
 using Liber.Application.Users;
 using Liber.Domain.Users;
 using Liber.Infrastructure.Emails;
@@ -55,6 +57,8 @@ public static class DependencyInjection
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IAuthorRepository, AuthorRepository>();
         services.AddScoped<IBookRepository, BookRepository>();
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IFavoriteRepository, FavoriteRepository>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();

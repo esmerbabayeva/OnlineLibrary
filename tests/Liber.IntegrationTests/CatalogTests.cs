@@ -56,9 +56,9 @@ public class CatalogTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
     {
         var category = await AddCategoryAsync();
         var author = await AddAuthorAsync(Unique("Müəllif"));
-        await AddBookAsync("Köhnə", category.Id, [author], downloads: 5, score: 4.6m, approvedDaysAgo: 3);
-        await AddBookAsync("Orta", category.Id, [author], downloads: 9, score: 3.5m, approvedDaysAgo: 2);
-        await AddBookAsync("Yeni", category.Id, [author], downloads: 1, score: 4.1m, approvedDaysAgo: 1);
+        await AddBookAsync("Köhnə", category.Id, [author], downloads: 5, ratings: [5, 5, 5, 5], approvedDaysAgo: 3);
+        await AddBookAsync("Orta", category.Id, [author], downloads: 9, approvedDaysAgo: 2);
+        await AddBookAsync("Yeni", category.Id, [author], downloads: 1, ratings: [5], approvedDaysAgo: 1);
 
         Assert.Equal(["Yeni", "Orta", "Köhnə"], Titles(await SearchAsync($"category={category.Slug}")));
         Assert.Equal(["Orta", "Köhnə", "Yeni"], Titles(await SearchAsync($"category={category.Slug}&sort=Downloads")));
@@ -288,7 +288,7 @@ public class CatalogTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
 
     private Task<Book> AddBookAsync(
         string title, Guid categoryId, Guid[] authors, string language = "az", int? year = 1950, bool isApproved = true,
-        bool isHidden = false, int downloads = 0, decimal score = Book.NeutralRatingScore, int approvedDaysAgo = 0)
+        bool isHidden = false, int downloads = 0, int[]? ratings = null, int approvedDaysAgo = 0)
     {
         var info = new BookInfo(title, "Təsvir", categoryId, language, year, authors);
         return AddAsync(db =>
@@ -298,8 +298,10 @@ public class CatalogTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
             if (isApproved) book.Approve(book.UploadedById, DateTime.UtcNow.AddDays(-approvedDaysAgo));
             var entry = db.Books.Add(book);
             entry.Property(b => b.IsHidden).CurrentValue = isHidden;
-            entry.Property(b => b.DownloadCount).CurrentValue = downloads;
-            entry.Property(b => b.RatingScore).CurrentValue = score;
+            var stats = db.Entry(book.Stats);
+            stats.Property(s => s.DownloadCount).CurrentValue = downloads;
+            stats.Property(s => s.RatingCount).CurrentValue = ratings?.Length ?? 0;
+            stats.Property(s => s.RatingSum).CurrentValue = ratings?.Sum() ?? 0;
             return book;
         });
     }

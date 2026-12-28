@@ -1,3 +1,4 @@
+using System.Globalization;
 using Liber.Domain.Catalog;
 using Liber.Domain.Common;
 using Microsoft.EntityFrameworkCore;
@@ -63,19 +64,32 @@ internal sealed class BookConfiguration : BaseEntityConfiguration<Book>
         builder.Property(b => b.PdfSha256).HasMaxLength(64).IsFixedLength().IsUnicode(false);
         builder.Property(b => b.RejectionReason).HasMaxLength(1000);
         builder.Property(b => b.HiddenReason).HasMaxLength(500);
-        builder.Property(b => b.RatingAverage).HasPrecision(3, 2);
-        builder.Property(b => b.RatingScore).HasPrecision(6, 4);
 
         builder.HasOne(b => b.Category).WithMany().HasForeignKey(b => b.CategoryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(b => b.UploadedBy).WithMany().HasForeignKey(b => b.UploadedById).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne(b => b.Stats).WithOne().HasForeignKey<BookStats>(s => s.BookId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(b => b.Stats).IsRequired();
 
         builder.HasIndex(b => b.Slug).IsUnique().HasFilter(NotDeleted);
         builder.HasIndex(b => new { b.Status, b.IsHidden, b.ApprovedUtc });
         builder.HasIndex(b => b.SearchTitle);
         builder.HasIndex(b => b.LanguageCode);
         builder.HasIndex(b => b.PublishedYear);
-        builder.HasIndex(b => b.DownloadCount);
-        builder.HasIndex(b => b.RatingScore);
+    }
+}
+
+internal sealed class BookStatsConfiguration : IEntityTypeConfiguration<BookStats>
+{
+    public void Configure(EntityTypeBuilder<BookStats> builder)
+    {
+        builder.ToTable("BookStats");
+        builder.HasKey(s => s.BookId);
+        builder.Property(s => s.RatingAverage).HasPrecision(3, 2).HasComputedColumnSql(
+            "CONVERT(decimal(3,2), CASE WHEN [RatingCount] = 0 THEN 0 ELSE CONVERT(decimal(18,4), [RatingSum]) / [RatingCount] END)", stored: true);
+        builder.Property(s => s.RatingScore).HasPrecision(6, 4).HasComputedColumnSql(string.Create(CultureInfo.InvariantCulture,
+            $"CONVERT(decimal(6,4), ({BookStats.NeutralRatings * BookStats.NeutralRating} + [RatingSum]) / ({BookStats.NeutralRatings} + [RatingCount]))"), stored: true);
+        builder.HasIndex(s => s.DownloadCount);
+        builder.HasIndex(s => s.RatingScore);
     }
 }
 

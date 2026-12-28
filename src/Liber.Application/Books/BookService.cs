@@ -17,7 +17,9 @@ public interface IBookRepository
     Task<ManagedBook?> GetManagedAsync(Guid id, CancellationToken ct);
     Task<PagedResult<UploadListItem>> SearchUploadsAsync(Guid userId, UploadListQuery query, CancellationToken ct);
     Task<UploadDetails?> GetUploadAsync(Guid userId, Guid id, CancellationToken ct);
-    Task<string?> GetReadablePdfKeyAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct);
+    Task<bool> IsPublicAsync(Guid id, CancellationToken ct);
+    Task<StoredPdf?> GetReadablePdfAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct);
+    Task CountDownloadAsync(Guid id, Guid userId, DateTime utcNow, CancellationToken ct);
     Task<Book?> FindAsync(Guid id, CancellationToken ct);
     Task<IReadOnlyCollection<string>> SlugsStartingWithAsync(string slug, CancellationToken ct);
     void Add(Book book);
