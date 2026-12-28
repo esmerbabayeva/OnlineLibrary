@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1, 2 və 3 təsdiqlənib (29.12.2026). Mərhələ 4 hazırdır, yoxlama gözləyir.
+**Status:** Mərhələ 1–4 təsdiqlənib (29.12.2026). Mərhələ 5 hazırdır, yoxlama gözləyir.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
@@ -112,8 +112,8 @@ Tarix üç sahəyə bölünüb, çünki klassiklərin çoxunun yalnız ili məlu
 | RejectionReason | nvarchar(1000)? | `Rejected` olduqda məcburidir |
 | ApprovedUtc | datetime2? | "Yeni əlavə olunanlar" buna görə sıralanır |
 | IsHidden, HiddenReason | bit, nvarchar(500)? | Şikayətə görə gizlətmə, statusdan ayrıdır |
-| RatingAverage, RatingCount, RatingScore | decimal, int, decimal | Rəy dəyişəndə yenilənir |
-| DownloadCount | int | |
+
+**BookStats:** `BookId` (açar), `RatingCount`, `RatingSum`, `DownloadCount`; `RatingAverage` və `RatingScore` bazada hesablanır. Sayğaclar ayrıca cədvəldədir ki, oxucunun endirməsi və ya rəyi menecerin açıq redaktə formasını köhnəltməsin.
 
 **BookAuthor:** `BookId` + `AuthorId` (birgə açar), `SortOrder`. Hər kitabın ən azı bir müəllifi olur.
 
@@ -125,7 +125,7 @@ Tarix üç sahəyə bölünüb, çünki klassiklərin çoxunun yalnız ili məlu
 
 **BookDownload:** `UserId` + `BookId` (birgə açar), `FirstDownloadedUtc`, `LastDownloadedUtc`. Eyni adamın təkrar endirməsi sayğacı artırmır.
 
-**Report:** `BookId`, `ReporterId`, `Type` (Copyright, WrongInfo, BrokenFile), `Description`, `Status` (Open, Resolved, Dismissed), `ResolvedById?`, `ResolutionNote?`, `ResolvedUtc?`.
+**Report:** `BookId`, `ReporterId`, `Type` (Copyright, WrongInfo, BrokenFile), `Description`, `Status` (Open, Resolved, Dismissed), `ClosedById?`, `ClosedUtc?`, `Note?`.
 
 ### 2.2 Əlavə funksiyaların cədvəlləri (Mərhələ 6)
 
@@ -145,7 +145,8 @@ Oxşar kitablar üçün cədvəl lazım deyil: eyni müəllif, kateqoriya və di
 
 ### 2.3 İndekslər və silmə qaydaları
 
-- `Book`: (`Status`, `IsHidden`, `ApprovedUtc`), `CategoryId`, `LanguageCode`, `PublishedYear`, `DownloadCount`, `RatingScore`, `UploadedById`.
+- `Book`: (`Status`, `IsHidden`, `ApprovedUtc`), `CategoryId`, `LanguageCode`, `PublishedYear`, `UploadedById`.
+- `BookStats`: `DownloadCount`, `RatingScore`.
 - `Book.PdfSha256`: silinməmiş və rədd edilməmiş kitablar arasında unikal (Mərhələ 6-da aktivləşir).
 - `Review`: silinməmiş yazılar arasında (`BookId`, `UserId`) unikal.
 - `Report`: eyni istifadəçinin eyni kitaba eyni növdə yalnız bir açıq şikayəti ola bilər.
@@ -178,6 +179,10 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 **Axtarış:** `SearchTitle` və `SearchName` kiçik hərflə və sadələşdirilmiş yazılır (ə→e, ı→i, ö→o, ş→s...). "eli ve nino" yazan "Əli və Nino"nu tapır.
 
 **Reytinqə görə sıralama:** `RatingScore = (5 × 3.5 + balların cəmi) / (5 + rəy sayı)`. Tək bir 5 ulduzu olan kitab 50 rəyli 4.8-i ötmür. Ekranda adi orta bal göstərilir.
+
+**Rəylər:** rəy, qiymət və kitabın orta balı bir tranzaksiyada yazılır. Menecerin gizlətdiyi rəy bala daxil deyil və müəllifi onu dəyişə və silə bilməz.
+
+**Statistika:** son 12 ay Bakı vaxtı ilə qruplaşdırılır. Endirmə sayında hər oxucu bir kitab üçün bir dəfə sayılır, onlayn oxu sayılmır.
 
 **Populyar kitablar:** endirmə sayına, bərabər olduqda reytinqə görə.
 
