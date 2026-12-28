@@ -1,4 +1,7 @@
 using Liber.Application.Auth;
+using Liber.Application.Authors;
+using Liber.Application.Books;
+using Liber.Application.Categories;
 using Liber.Application.Common;
 using Liber.Application.Emails;
 using Liber.Application.Users;
@@ -9,6 +12,7 @@ using Liber.Infrastructure.Persistence;
 using Liber.Infrastructure.Security;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,7 +23,9 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDbContext<LiberDbContext>((provider, options) => options.UseSqlServer(
-            provider.GetRequiredService<IConfiguration>().GetConnectionString("Default")));
+                provider.GetRequiredService<IConfiguration>().GetConnectionString("Default"))
+            // Authors and categories that still have books cannot be deleted, so the filters never hide a required end.
+            .ConfigureWarnings(w => w.Ignore(CoreEventId.PossibleIncorrectRequiredNavigationWithQueryFilterInteractionWarning)));
 
         services.AddIdentityCore<AppUser>(options =>
             {
@@ -45,6 +51,9 @@ public static class DependencyInjection
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IAuthorRepository, AuthorRepository>();
+        services.AddScoped<IBookRepository, BookRepository>();
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();

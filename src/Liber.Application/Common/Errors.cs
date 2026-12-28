@@ -19,6 +19,31 @@ public static class Errors
         public static readonly Error CannotModifySelf = new("user.cannot_modify_self", ErrorType.Conflict);
     }
 
+    public static class Entities
+    {
+        public static readonly Error Changed = new("entity.changed", ErrorType.Conflict);
+    }
+
+    public static class Books
+    {
+        public static readonly Error NotFound = new("book.not_found", ErrorType.NotFound);
+        public static readonly Error CategoryInvalid = new("book.category_invalid", ErrorType.Validation);
+        public static readonly Error AuthorsInvalid = new("book.authors_invalid", ErrorType.Validation);
+    }
+
+    public static class Authors
+    {
+        public static readonly Error NotFound = new("author.not_found", ErrorType.NotFound);
+        public static readonly Error HasBooks = new("author.has_books", ErrorType.Conflict);
+    }
+
+    public static class Categories
+    {
+        public static readonly Error NotFound = new("category.not_found", ErrorType.NotFound);
+        public static readonly Error NameTaken = new("category.name_taken", ErrorType.Conflict);
+        public static readonly Error HasBooks = new("category.has_books", ErrorType.Conflict);
+    }
+
     public static class Files
     {
         public static readonly Error ImageInvalid = new("file.image_invalid", ErrorType.Validation);

@@ -1,4 +1,5 @@
 using FluentValidation;
+using Liber.Application.Common;
 using Liber.Domain.Users;
 
 namespace Liber.Application.Users;
@@ -22,7 +23,7 @@ public enum UserSort
 
 public sealed record UserListQuery(
     string? Search = null, string? Role = null, bool? IsBlocked = null,
-    UserSort Sort = UserSort.Newest, int Page = 1, int PageSize = 20);
+    UserSort Sort = UserSort.Newest, int Page = 1, int PageSize = 20) : IPagedQuery;
 
 public sealed record ChangeRoleRequest(string Role);
 
@@ -32,9 +33,7 @@ public sealed class UserListQueryValidator : AbstractValidator<UserListQuery>
 {
     public UserListQueryValidator()
     {
-        RuleFor(x => x.Page).InclusiveBetween(1, 100_000).WithErrorCode("validation.out_of_range");
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithErrorCode("validation.out_of_range");
-        RuleFor(x => x.Search).MaximumLength(100).WithErrorCode("validation.too_long");
+        this.AddPaging();
         RuleFor(x => x.Role).Must(r => r is null || Roles.All.Contains(r)).WithErrorCode("validation.role");
     }
 }

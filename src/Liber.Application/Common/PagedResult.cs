@@ -4,3 +4,10 @@ public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSi
 {
     public int TotalPages => (int)Math.Ceiling(TotalCount / (double)PageSize);
 }
+
+public interface IPagedQuery
+{
+    int Page { get; }
+    int PageSize { get; }
+    string? Search { get; }
+}

@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Liber.Api.Common;
 using Liber.Application.Auth;
 using Liber.Application.Profile;
@@ -44,12 +45,12 @@ public sealed class ProfileController(IProfileService profile, RefreshTokenCooki
     }
 
     [HttpPut("avatar")]
-    [RequestSizeLimit(ProfileService.MaxAvatarBytes + 1024 * 1024)]
+    [RequestSizeLimit(ImageRequestLimit)]
     [EndpointSummary("Profil şəklini yüklə")]
     [EndpointDescription("JPG, PNG və ya WebP, maksimum 5 MB.")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<UserDto>> SetAvatar(IFormFile file, CancellationToken ct)
+    public async Task<ActionResult<UserDto>> SetAvatar([Required] IFormFile file, CancellationToken ct)
     {
         await using var stream = file.OpenReadStream();
         return ToResponse(await profile.SetAvatarAsync(CurrentUserId, stream, file.Length, ct));

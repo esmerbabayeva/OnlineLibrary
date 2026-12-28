@@ -28,4 +28,21 @@ public static class ValidationRules
 
     public static IRuleBuilderOptions<T, string> SupportedLanguage<T>(this IRuleBuilderInitial<T, string> rule) => rule
         .Must(Languages.IsSupported).WithErrorCode("validation.language");
+
+    public static IRuleBuilderOptions<T, string> RequiredText<T>(this IRuleBuilderInitial<T, string> rule, int maxLength) => rule
+        .Cascade(CascadeMode.Stop)
+        .Must(text => !string.IsNullOrWhiteSpace(text)).WithErrorCode("validation.required")
+        .Must(text => text.Trim().Length <= maxLength).WithErrorCode("validation.too_long");
+
+    public static IRuleBuilderOptions<T, string?> OptionalText<T>(this IRuleBuilderInitial<T, string?> rule, int maxLength) => rule
+        .Must(text => text is null || text.Trim().Length <= maxLength).WithErrorCode("validation.too_long");
+
+    public static void AddPaging<T>(this AbstractValidator<T> validator) where T : IPagedQuery
+    {
+        validator.RuleFor(x => x.Page).InclusiveBetween(1, 100_000).WithErrorCode("validation.out_of_range");
+        validator.RuleFor(x => x.PageSize).InclusiveBetween(1, 100).WithErrorCode("validation.out_of_range");
+        validator.RuleFor(x => x.Search).MaximumLength(100).WithErrorCode("validation.too_long");
+    }
+
+    public static string? NullIfBlank(this string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 }

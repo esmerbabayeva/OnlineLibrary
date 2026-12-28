@@ -18,10 +18,22 @@ public interface IFileStorage
 public static class StorageFolders
 {
     public const string Avatars = "avatars";
+    public const string Covers = "covers";
+    public const string AuthorPhotos = "author-photos";
+    public const string Books = "books";
+}
+
+public enum ImageFit
+{
+    /// <summary>Fills the whole frame and crops the edges.</summary>
+    Cover,
+
+    /// <summary>Keeps the whole image and never enlarges it.</summary>
+    Contain
 }
 
 public interface IImageProcessor
 {
-    /// <summary>Returns a square WebP image without metadata, or null when the input is not a supported image.</summary>
-    Stream? CreateSquareWebp(Stream source, int size);
+    /// <summary>Returns a WebP image without metadata, or null when the input is not a supported image.</summary>
+    Stream? CreateWebp(Stream source, int width, int height, ImageFit fit);
 }

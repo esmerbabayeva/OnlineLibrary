@@ -1,5 +1,6 @@
 using Liber.Application.Auth;
 using Liber.Application.Common;
+using Liber.Application.Images;
 using Liber.Application.Users;
 using Liber.Domain.Users;
 using Microsoft.AspNetCore.Identity;
@@ -20,11 +21,9 @@ public sealed class ProfileService(
     UserManager<AppUser> users,
     ISessionService sessions,
     IUnitOfWork unitOfWork,
-    IFileStorage storage,
-    IImageProcessor images) : IProfileService
+    IImageStore images) : IProfileService
 {
-    public const long MaxAvatarBytes = 5 * 1024 * 1024;
-    private const int AvatarSize = 320;
+    private static readonly ImageSpec Avatar = new(StorageFolders.Avatars, 320, 320, ImageFit.Cover);
 
     public Task<Result<UserDto>> GetAsync(Guid userId, CancellationToken ct) =>
         WithUserAsync(userId, _ => Task.CompletedTask);
@@ -45,13 +44,8 @@ public sealed class ProfileService(
 
     public async Task<Result<UserDto>> SetAvatarAsync(Guid userId, Stream image, long size, CancellationToken ct)
     {
-        if (size > MaxAvatarBytes) return Errors.Files.ImageTooLarge;
-
-        await using var processed = images.CreateSquareWebp(image, AvatarSize);
-        if (processed is null) return Errors.Files.ImageInvalid;
-
-        var key = await storage.SaveAsync(StorageFolders.Avatars, ".webp", processed, ct);
-        return await ReplaceAvatarAsync(userId, key);
+        var saved = await images.SaveAsync(Avatar, image, size, ct);
+        return saved.IsSuccess ? await ReplaceAvatarAsync(userId, saved.Value) : saved.Error!;
     }
 
     public Task<Result<UserDto>> RemoveAvatarAsync(Guid userId, CancellationToken ct) => ReplaceAvatarAsync(userId, null);
@@ -82,7 +76,7 @@ public sealed class ProfileService(
             var previous = user.AvatarKey;
             user.AvatarKey = key;
             (await users.UpdateAsync(user)).ThrowIfFailed();
-            if (previous is not null) storage.Delete(StorageFolders.Avatars, previous);
+            images.Delete(Avatar, previous);
         });
 
     private async Task<Result<UserDto>> WithUserAsync(Guid userId, Func<AppUser, Task> action)

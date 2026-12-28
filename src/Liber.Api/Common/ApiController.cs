@@ -1,4 +1,5 @@
 using Liber.Application.Common;
+using Liber.Application.Images;
 using Liber.Infrastructure.Security;
 using Microsoft.AspNetCore.Mvc;
 
@@ -9,6 +10,7 @@ namespace Liber.Api.Common;
 public abstract class ApiController : ControllerBase
 {
     protected const string Prefix = "api/v1/";
+    protected const long ImageRequestLimit = ImageStore.MaxBytes + 1024 * 1024;
 
     protected Guid CurrentUserId => Guid.Parse(User.FindFirst(LiberClaims.UserId)!.Value);
 

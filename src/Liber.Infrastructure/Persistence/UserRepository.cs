@@ -6,7 +6,7 @@ namespace Liber.Infrastructure.Persistence;
 
 internal sealed class UserRepository(LiberDbContext db) : IUserRepository
 {
-    public async Task<PagedResult<UserListItem>> SearchAsync(UserListQuery query, CancellationToken ct)
+    public Task<PagedResult<UserListItem>> SearchAsync(UserListQuery query, CancellationToken ct)
     {
         var rows =
             from user in db.Users.AsNoTracking()
@@ -19,8 +19,6 @@ internal sealed class UserRepository(LiberDbContext db) : IUserRepository
         if (query.Role is not null) rows = rows.Where(r => r.Role == query.Role);
         if (query.IsBlocked is { } isBlocked) rows = rows.Where(r => r.user.IsBlocked == isBlocked);
 
-        var total = await rows.CountAsync(ct);
-
         rows = query.Sort switch
         {
             UserSort.Name => rows.OrderBy(r => r.user.FullName).ThenBy(r => r.user.Id),
@@ -28,13 +26,9 @@ internal sealed class UserRepository(LiberDbContext db) : IUserRepository
             _ => rows.OrderByDescending(r => r.user.CreatedUtc).ThenBy(r => r.user.Id)
         };
 
-        var items = await rows
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
+        return rows
             .Select(r => new UserListItem(
                 r.user.Id, r.user.Email!, r.user.FullName, r.user.AvatarKey, r.Role, r.user.IsBlocked, r.user.CreatedUtc))
-            .ToListAsync(ct);
-
-        return new PagedResult<UserListItem>(items, query.Page, query.PageSize, total);
+            .ToPageAsync(query, ct);
     }
 }

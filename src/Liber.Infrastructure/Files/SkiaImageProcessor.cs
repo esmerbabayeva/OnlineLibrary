@@ -8,7 +8,7 @@ public sealed class SkiaImageProcessor : IImageProcessor
     private const int MaxDimension = 8000;
     private const int WebpQuality = 85;
 
-    public Stream? CreateSquareWebp(Stream source, int size)
+    public Stream? CreateWebp(Stream source, int width, int height, ImageFit fit)
     {
         using var codec = SKCodec.Create(source);
         if (codec is null || !IsSupported(codec)) return null;
@@ -16,13 +16,22 @@ public sealed class SkiaImageProcessor : IImageProcessor
         using var bitmap = SKBitmap.Decode(codec);
         if (bitmap is null) return null;
 
-        using var surface = SKSurface.Create(new SKImageInfo(size, size));
+        // Orientations from LeftTop on are rotated by a quarter turn, so the visible sides are swapped.
+        var isTurned = codec.EncodedOrigin >= SKEncodedOrigin.LeftTop;
+        var (visibleWidth, visibleHeight) = isTurned ? (bitmap.Height, bitmap.Width) : (bitmap.Width, bitmap.Height);
+        var (scaleX, scaleY) = ((float)width / visibleWidth, (float)height / visibleHeight);
+        var scale = fit is ImageFit.Cover ? Math.Max(scaleX, scaleY) : Math.Min(1, Math.Min(scaleX, scaleY));
+        if (fit is ImageFit.Contain)
+        {
+            width = Math.Max(1, (int)Math.Round(visibleWidth * scale));
+            height = Math.Max(1, (int)Math.Round(visibleHeight * scale));
+        }
+
+        using var surface = SKSurface.Create(new SKImageInfo(width, height));
         var canvas = surface.Canvas;
         canvas.Clear(SKColors.White);
-        canvas.Translate(size / 2f, size / 2f);
+        canvas.Translate(width / 2f, height / 2f);
         ApplyOrientation(canvas, codec.EncodedOrigin);
-
-        var scale = (float)size / Math.Min(bitmap.Width, bitmap.Height);
         canvas.Scale(scale);
         using var image = SKImage.FromBitmap(bitmap);
         canvas.DrawImage(image, -bitmap.Width / 2f, -bitmap.Height / 2f,

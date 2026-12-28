@@ -1,5 +1,9 @@
 using FluentValidation;
 using Liber.Application.Auth;
+using Liber.Application.Authors;
+using Liber.Application.Books;
+using Liber.Application.Categories;
+using Liber.Application.Images;
 using Liber.Application.Profile;
 using Liber.Application.Users;
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +21,11 @@ public static class DependencyInjection
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IProfileService, ProfileService>();
         services.AddScoped<IUserAdminService, UserAdminService>();
+        services.AddScoped<IImageStore, ImageStore>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IAuthorService, AuthorService>();
+        services.AddScoped<IBookCatalogService, BookCatalogService>();
+        services.AddScoped<IBookManagementService, BookManagementService>();
         return services;
     }
 }

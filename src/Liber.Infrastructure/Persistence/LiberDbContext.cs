@@ -1,3 +1,5 @@
+using Liber.Domain.Catalog;
+using Liber.Domain.Common;
 using Liber.Domain.Users;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,10 +8,25 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Liber.Infrastructure.Persistence;
 
-public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options)
+public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options, TimeProvider clock)
     : IdentityDbContext<AppUser, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Author> Authors => Set<Author>();
+    public DbSet<Book> Books => Set<Book>();
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        var now = clock.GetUtcNow().UtcDateTime;
+        foreach (var entry in ChangeTracker.Entries<BaseEntity>())
+        {
+            if (entry.State is EntityState.Added) entry.Entity.CreatedUtc = now;
+            else if (entry.State is EntityState.Modified) entry.Entity.UpdatedUtc = now;
+        }
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
