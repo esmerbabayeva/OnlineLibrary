@@ -44,14 +44,25 @@ Baza, rollar və ilk admin API işə düşəndə yaradılır. SMTP qurulmayıbsa
 
 ### Real email göndərmək
 
-SMTP məlumatını yazıb API-ni yenidən işə sal (server STARTTLS dəstəkləməlidir, susmaya görə port 587):
+Məlumat yalnız `user-secrets`-də qalır, koda və git-ə düşmür. Aşağıdakı nümunə Gmail üçündür.
+
+1. Google hesabında iki addımlı girişi aç və https://myaccount.google.com/apppasswords səhifəsində tətbiq şifrəsi yarat. Hesabın öz şifrəsi işləmir.
+2. Məlumatı layihənin qovluğunda yaz. Ünvan və şifrə əmrin içində deyil, sual çıxanda yazılır:
 
 ```powershell
-dotnet user-secrets set "Smtp:Host" "<smtp serveri>" --project src/Liber.Api
-dotnet user-secrets set "Smtp:UserName" "<istifadəçi adı>" --project src/Liber.Api
-dotnet user-secrets set "Smtp:Password" "<şifrə>" --project src/Liber.Api
-dotnet user-secrets set "Smtp:From" "<göndərən ünvan>" --project src/Liber.Api
+dotnet user-secrets set "Smtp:Host" "smtp.gmail.com" --project src/Liber.Api
+dotnet user-secrets set "Smtp:UserName" (Read-Host "Gmail ünvanı") --project src/Liber.Api
+dotnet user-secrets set "Smtp:From" (Read-Host "Göndərən ünvan (eyni Gmail)") --project src/Liber.Api
+dotnet user-secrets set "Smtp:Password" (Read-Host "Tətbiq şifrəsi, boşluqsuz") --project src/Liber.Api
 ```
+
+3. API-ni yenidən işə sal.
+4. Saytda aça bildiyin real ünvanla qeydiyyatdan keç, çıxış et və «Şifrəni unutdum» səhifəsində həmin ünvanı yaz.
+5. Məktub bir dəqiqə ərzində gəlməlidir (Spam qovluğuna da bax). Linklə yeni şifrə təyin et və onunla daxil ol.
+
+Məktub gəlmirsə, API-nin pəncərəsində `Email could not be sent` sətrinə bax: `AuthenticationException` şifrənin səhv olduğunu, `SocketException` serverə qoşulmağın mümkün olmadığını bildirir. Göndərilməyən məktub 10 saniyə, 1 dəqiqə və 10 dəqiqə sonra yenidən göndərilir. API bu vaxt dayansa, növbədəki məktublar itir.
+
+Başqa provayder üçün `Smtp:Host` və `Smtp:Port` dəyərini dəyiş: 587 (STARTTLS, susmaya görə) və ya 465 (TLS). Real göndərişi söndürmək üçün `Smtp:Host` dəyərini sil: `dotnet user-secrets remove "Smtp:Host" --project src/Liber.Api`.
 
 ## Nümunə məlumat
 
