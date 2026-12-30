@@ -1,6 +1,7 @@
 using Liber.Application.Authors;
 using Liber.Application.Categories;
 using Liber.Application.Common;
+using Liber.Application.Files;
 using Liber.Application.Images;
 using Liber.Application.Notifications;
 using Liber.Application.Uploads;
@@ -148,7 +149,7 @@ public sealed class BookManagementService(
         if (!book.CanBeHidden) return Errors.Books.NotPublished;
 
         book.Hide(actorId, request.Reason.Trim(), clock.GetUtcNow().UtcDateTime);
-        await unitOfWork.SaveChangesAsync(ct);
+        await SaveWithdrawnAsync(book, ct);
         logger.LogInformation("User {ActorId} hid book {BookId}", actorId, id);
         return Result.Success();
     }
@@ -171,10 +172,26 @@ public sealed class BookManagementService(
         if (book is null) return Errors.Books.NotFound;
 
         book.Delete();
-        await unitOfWork.SaveChangesAsync(ct);
+        await SaveWithdrawnAsync(book, ct);
         await suggestions.RemoveUnusedAsync(book.Authors.Select(link => link.AuthorId).ToList(), ct);
         logger.LogInformation("User {ActorId} deleted book {BookId}", actorId, id);
         return Result.Success();
+    }
+
+    /// <summary>A cover opens for everyone who knows its address, so a book taken away from readers gets a new one.</summary>
+    private async Task SaveWithdrawnAsync(Book book, CancellationToken ct)
+    {
+        using var saved = new SavedFiles();
+        var previous = book.CoverKey;
+        if (await images.CopyAsync(Cover, previous, ct) is { } copy)
+        {
+            saved.Add(() => images.Delete(Cover, copy));
+            book.CoverKey = copy;
+        }
+
+        await unitOfWork.SaveChangesAsync(ct);
+        saved.Keep();
+        if (book.CoverKey != previous) images.Delete(Cover, previous);
     }
 
     /// <summary>The version check makes sure the decision is about the very file and text that were on the reviewer's screen.</summary>

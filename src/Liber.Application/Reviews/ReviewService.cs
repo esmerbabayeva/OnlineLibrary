@@ -17,7 +17,7 @@ public interface IReviewRepository
 
 public interface IReviewService
 {
-    Task<PagedResult<ReviewItem>> SearchPublicAsync(Guid bookId, ReviewListQuery query, CancellationToken ct);
+    Task<Result<PagedResult<ReviewItem>>> SearchPublicAsync(Guid bookId, ReviewListQuery query, CancellationToken ct);
     Task<Result> SaveAsync(Guid userId, Guid bookId, SaveReviewRequest request, CancellationToken ct);
     Task<Result> DeleteAsync(Guid userId, Guid bookId, CancellationToken ct);
     Task<PagedResult<ManagedReviewListItem>> SearchAllAsync(ManagedReviewListQuery query, CancellationToken ct);
@@ -27,8 +27,8 @@ public interface IReviewService
 public sealed class ReviewService(
     IReviewRepository reviews, IBookRepository books, IUnitOfWork unitOfWork, ILogger<ReviewService> logger) : IReviewService
 {
-    public Task<PagedResult<ReviewItem>> SearchPublicAsync(Guid bookId, ReviewListQuery query, CancellationToken ct) =>
-        reviews.SearchPublicAsync(bookId, query, ct);
+    public async Task<Result<PagedResult<ReviewItem>>> SearchPublicAsync(Guid bookId, ReviewListQuery query, CancellationToken ct) =>
+        await books.IsPublicAsync(bookId, ct) ? await reviews.SearchPublicAsync(bookId, query, ct) : Errors.Books.NotFound;
 
     public Task<PagedResult<ManagedReviewListItem>> SearchAllAsync(ManagedReviewListQuery query, CancellationToken ct) =>
         reviews.SearchAllAsync(query, ct);

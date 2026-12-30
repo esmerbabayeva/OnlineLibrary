@@ -49,6 +49,45 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
     }
 
     [Fact]
+    public async Task Rejected_hidden_and_deleted_books_are_closed_to_others()
+    {
+        var (uploader, other, staff) = (await api.RegisterAsync(), await api.RegisterAsync(), await StaffAsync());
+        var form = await NewFormAsync(staff);
+        async Task AssertClosedAsync(Guid id)
+        {
+            await HttpAssert.ProblemAsync(await other.Client.GetAsync($"/api/v1/books/{id}/pdf"), 404, "book.not_found");
+            await HttpAssert.ProblemAsync(await other.Client.GetAsync($"/api/v1/books/{id}/download"), 404, "book.not_found");
+            await HttpAssert.ProblemAsync(await api.CreateClient().GetAsync($"/api/v1/books/{id}/download"), 401, "auth.required");
+            await HttpAssert.ProblemAsync(await api.CreateClient().GetAsync($"/api/v1/books/{id}/reviews"), 404, "book.not_found");
+        }
+        async Task<string> CoverAsync(Guid id) => $"/api/v1/covers/{(await ReviewAsync(staff, id)).GetProperty("coverKey").GetString()}";
+
+        var rejected = await UploadAsync(uploader, form);
+        await RejectAsync(staff, rejected);
+        await AssertClosedAsync(rejected);
+        await HttpAssert.ProblemAsync(await other.Client.GetAsync($"{Uploads}/{rejected}"), 404, "book.not_found");
+
+        var id = await UploadAsync(uploader, form with { Pdf = NewPdf() });
+        await ApproveAsync(staff, id, await ReviewAsync(staff, id));
+        await other.Client.PutAsJsonAsync($"/api/v1/me/books/{id}/review", new { rating = 5, text = "Oxudum" });
+        var publicCover = await CoverAsync(id);
+        Assert.Equal(HttpStatusCode.OK, (await api.CreateClient().GetAsync(publicCover)).StatusCode);
+
+        await staff.Client.PostAsJsonAsync($"{Manage}/books/{id}/hide", new { reason = "Şikayət" });
+        await AssertClosedAsync(id);
+        await HttpAssert.ProblemAsync(await api.CreateClient().GetAsync(publicCover), 404, "file.not_found");
+        var hiddenCover = await CoverAsync(id);
+        Assert.Equal(HttpStatusCode.OK, (await staff.Client.GetAsync(hiddenCover)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await uploader.Client.GetAsync($"/api/v1/books/{id}/pdf")).StatusCode);
+
+        await staff.Client.PostAsync($"{Manage}/books/{id}/unhide", null);
+        Assert.Equal(1, (await api.CreateClient().GetFromJsonAsync<JsonElement>($"/api/v1/books/{id}/reviews")).GetProperty("totalCount").GetInt32());
+        await staff.Client.DeleteAsync($"{Manage}/books/{id}");
+        await AssertClosedAsync(id);
+        await HttpAssert.ProblemAsync(await api.CreateClient().GetAsync(hiddenCover), 404, "file.not_found");
+    }
+
+    [Fact]
     public async Task Refused_files_leave_nothing_behind()
     {
         var (uploader, form) = (await api.RegisterAsync(), await NewFormAsync(await StaffAsync()));

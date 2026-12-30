@@ -4,10 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Liber.Api.Controllers;
 
-/// <summary>Keys are random and change with every upload, so images can be cached for good.</summary>
+/// <summary>
+/// Keys are random and change with every upload, so a browser may keep an image for good. Shared caches may not:
+/// the cover of a hidden book has to disappear.
+/// </summary>
 [Route(Prefix)]
 [Tags("Şəkillər")]
-[ResponseCache(Duration = 31_536_000, Location = ResponseCacheLocation.Any)]
+[ResponseCache(Duration = 31_536_000, Location = ResponseCacheLocation.Client)]
 [ProducesResponseType<FileStreamResult>(StatusCodes.Status200OK, "image/webp")]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
 public sealed class ImagesController(IFileStorage storage) : ApiController

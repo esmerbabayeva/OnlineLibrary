@@ -32,11 +32,12 @@ public sealed class CatalogController(
 
     [HttpGet("books/{id:guid}/reviews")]
     [EndpointSummary("Kitabın rəyləri")]
-    [EndpointDescription("Yalnız mətni olan və gizlədilməmiş rəylər, yenidən köhnəyə.")]
+    [EndpointDescription("Yalnız mətni olan və gizlədilməmiş rəylər, yenidən köhnəyə. Saytda görünməyən kitabın rəyləri də bağlıdır, 404 qaytarılır.")]
     [ProducesResponseType<PagedResult<ReviewItem>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PagedResult<ReviewItem>>> SearchReviews(Guid id, [FromQuery] ReviewListQuery query, CancellationToken ct) =>
-        await reviews.SearchPublicAsync(id, query, ct);
+        ToResponse(await reviews.SearchPublicAsync(id, query, ct));
 
     [HttpGet("books/{id:guid}/similar")]
     [EndpointSummary("Oxşar kitablar")]
