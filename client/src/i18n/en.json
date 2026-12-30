@@ -59,7 +59,9 @@
     "readingRoom": "Back to the reading room",
     "managerPanel": "Manager panel",
     "adminPanel": "Admin panel",
-    "account": "Account menu"
+    "account": "Account menu",
+    "readingLists": "Reading lists",
+    "readingStatistics": "Reading statistics"
   },
   "layout": {
     "manager": "Editor's desk",
@@ -105,7 +107,8 @@
     "searchAction": "Search",
     "newest": "New arrivals",
     "popular": "Most downloaded",
-    "seeAll": "See all"
+    "seeAll": "See all",
+    "continue": "Continue reading"
   },
   "profile": {
     "title": "Profile",
@@ -248,7 +251,11 @@
     "report_already_sent": "You have already reported this and it is still being checked.",
     "report_already_closed": "This report has already been closed.",
     "book_not_published": "Only a book that is visible on the site can be hidden.",
-    "book_not_hidden": "This book is not hidden."
+    "book_not_hidden": "This book is not hidden.",
+    "book_page_invalid": "The book has no such page.",
+    "note_not_found": "The note was not found.",
+    "note_too_many": "A book can hold up to 500 notes.",
+    "readingStats_range": "Enter a whole number from 1 to 1000."
   },
   "image": {
     "hint": "JPG, PNG or WebP, up to 5 MB",
@@ -303,7 +310,9 @@
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",
     "report": "Report",
-    "backToBook": "Back to the book page"
+    "backToBook": "Back to the book page",
+    "continue": "Continue",
+    "readAgain": "Read again"
   },
   "authors": {
     "title": "Authors",
@@ -560,5 +569,82 @@
     "byCategory": "Books by category",
     "noDownloads": "No book has been downloaded yet.",
     "asTable": "Show as a table"
+  },
+  "reading": {
+    "lead": "A book you start goes to the “Reading” list by itself.",
+    "list": "Reading list for “{{name}}”",
+    "add": "Add to a list",
+    "remove": "Remove from the list",
+    "shelf": {
+      "Reading": "Reading",
+      "WantToRead": "Want to read",
+      "Finished": "Finished"
+    },
+    "moved": {
+      "Reading": "“{{name}}” is now on the “Reading” list",
+      "WantToRead": "“{{name}}” is now on the “Want to read” list",
+      "Finished": "“{{name}}” is now on the “Finished” list"
+    },
+    "removed": "“{{name}}” was removed from the list",
+    "finishedOn": "Finished: {{date}}",
+    "addedOn": "Added: {{date}}",
+    "empty": {
+      "Reading": "You are not reading anything yet",
+      "WantToRead": "This list is still empty",
+      "Finished": "You have not finished a book yet"
+    },
+    "emptyText": {
+      "Reading": "Open a book and the page where you stop will appear here.",
+      "WantToRead": "Choose “Want to read” on the page of a book and it will stay here.",
+      "Finished": "Choose “Finished” when you finish a book, and it will count in your statistics."
+    }
+  },
+  "reader": {
+    "tools": "Reading tools",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Size {{percent}}, fit to the window",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "addBookmark": "Bookmark this page",
+    "removeBookmark": "Remove the bookmark",
+    "marks": "Bookmarks and notes",
+    "bookmarks": "Bookmarks",
+    "notes": "Notes",
+    "noBookmarks": "No bookmarks yet.",
+    "noNotes": "No notes yet. Only you can see your notes.",
+    "openPage": "Open page {{page}}",
+    "pageLink": "Page {{page}}",
+    "noteFor": "Note, page {{page}}",
+    "addNote": "Save the note",
+    "noteDeleted": "The note was deleted",
+    "deleteNoteTitle": "Delete the note",
+    "deleteNoteText": "The note will be deleted for good.",
+    "lastPage": "This is the last page of the book.",
+    "finish": "I finished it",
+    "finished": "This book is on your “Finished” list.",
+    "writeReview": "Write a review"
+  },
+  "readingStats": {
+    "lead": "Your goal and the books you finished. Only you can see this.",
+    "goal": "Yearly goal",
+    "noGoal": "How many books do you want to read this year?",
+    "noPastGoal": "There was no goal that year.",
+    "goalReached": "You reached your goal!",
+    "goalLeft_one": "{{count}} book to go.",
+    "goalLeft_other": "{{count}} books to go.",
+    "setGoal": "Set a goal",
+    "changeGoal": "Change the goal",
+    "removeGoal": "Remove the goal",
+    "howMany": "Books you want to read this year",
+    "goalSaved": "The goal was saved",
+    "goalRemoved": "The goal was removed",
+    "books": "Books finished",
+    "pages": "Pages finished",
+    "readingNow": "Reading now",
+    "wantToRead": "Want to read",
+    "byMonth": "By month",
+    "byMonthHint": "A book counts with all its pages in the month it was finished.",
+    "byCategory": "By category"
   }
 }

@@ -92,6 +92,7 @@
 .shelf-section { margin-top: 72px; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 12px; }
 .section-head h2 { font-size: 1.6rem; }
+.section-head a { flex: none; }
 
 .year-range { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .year-range legend { padding: 0 0 4px; font-size: 0.95rem; font-weight: 600; line-height: 1.6; }

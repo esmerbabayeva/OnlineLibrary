@@ -5,12 +5,12 @@ import { formatMonth, formatNumber } from '../lib/format'
 
 export interface MonthValue { month: string; value: number }
 
-/** One measure over the months. The heading names the month under the pointer, or the last one. */
-export function MonthColumns({ title, data }: { title: string; data: MonthValue[] }) {
+/** One measure over the months. The heading names the month under the pointer, or the one chosen to be shown first. */
+export function MonthColumns({ title, data, shown: first = data.length - 1 }: { title: string; data: MonthValue[]; shown?: number }) {
   const { i18n } = useTranslation()
   const [picked, setPicked] = useState<number | null>(null)
   const last = data.length - 1
-  const shown = data[picked ?? last]
+  const shown = data[picked ?? first]
   const top = Math.max(...data.map((item) => item.value))
   const month = (item: MonthValue) => formatMonth(item.month, i18n.language)
 
@@ -18,7 +18,7 @@ export function MonthColumns({ title, data }: { title: string; data: MonthValue[
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (step === 0) return
     event.preventDefault()
-    setPicked(Math.min(last, Math.max(0, (picked ?? last) + step)))
+    setPicked(Math.min(last, Math.max(0, (picked ?? first) + step)))
   }
 
   return (
@@ -28,7 +28,7 @@ export function MonthColumns({ title, data }: { title: string; data: MonthValue[
         <strong>{formatNumber(shown.value, i18n.language)}</strong>
         <span>{month(shown)}</span>
       </figcaption>
-      <div className="columns" tabIndex={0} role="slider" aria-label={title} aria-valuemin={0} aria-valuemax={last} aria-valuenow={picked ?? last}
+      <div className="columns" tabIndex={0} role="slider" aria-label={title} aria-valuemin={0} aria-valuemax={last} aria-valuenow={picked ?? first}
         aria-valuetext={`${month(shown)}: ${shown.value}`} onKeyDown={onKeyDown} onPointerLeave={() => setPicked(null)} onBlur={() => setPicked(null)}>
         {top > 0 && <span className="columns-top" aria-hidden>{formatNumber(top, i18n.language)}</span>}
         {data.map((item, index) => (

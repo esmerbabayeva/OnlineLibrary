@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion'
-import { BookOpenText, Download, Flag, Heart } from 'lucide-react'
+import { BookOpenText, Download, Flag, Heart, ListPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useAuth } from '../../auth/AuthContext'
+import { ReadingProgress } from '../../components/ReadingProgress'
+import { ShelfSelect } from '../../components/ShelfSelect'
 import { Button } from '../../components/ui'
 import type { BookDetails } from '../../lib/catalog'
 import { useBookDownload, useFavoriteToggle, useReaderBook, useSignedIn } from '../../lib/reader'
@@ -13,12 +16,17 @@ export function BookActions({ book }: { book: BookDetails }) {
   const signedIn = useSignedIn()
   const download = useBookDownload(book)
   const favorite = useFavoriteToggle(book.id)
-  const isFavorite = useReaderBook(book.id).data?.isFavorite ?? false
+  const { user } = useAuth()
+  const mine = useReaderBook(book.id).data
+  const isFavorite = mine?.isFavorite ?? false
+  const { shelf = null, lastPage = null } = mine?.reading ?? {}
   const [isReporting, setIsReporting] = useState(false)
 
   return (
     <div className="actions book-actions">
-      <Link to={`/books/${book.slug}/read`} className="button button-primary"><BookOpenText size={20} aria-hidden />{t('book.read')}</Link>
+      <Link to={`/books/${book.slug}/read`} className="button button-primary">
+        <BookOpenText size={20} aria-hidden />{t(shelf === 'Finished' ? 'book.readAgain' : lastPage ? 'book.continue' : 'book.read')}
+      </Link>
       <Button variant="secondary" pending={download.isPending} onClick={signedIn(download.mutate)}>
         {!download.isPending && <Download size={18} aria-hidden />}{t('book.download')}
       </Button>
@@ -28,7 +36,10 @@ export function BookActions({ book }: { book: BookDetails }) {
           <Heart size={22} aria-hidden />
         </motion.span>
       </button>
+      {user ? <ShelfSelect book={book} shelf={shelf} />
+        : <Button variant="secondary" onClick={signedIn(() => {})}><ListPlus size={18} aria-hidden />{t('reading.add')}</Button>}
       <Button variant="quiet" onClick={signedIn(() => setIsReporting(true))}><Flag size={18} aria-hidden />{t('book.report')}</Button>
+      {shelf === 'Reading' && lastPage && <ReadingProgress page={lastPage} total={book.pageCount} />}
       {isReporting && <ReportDialog book={book} onClose={() => setIsReporting(false)} />}
     </div>
   )

@@ -59,7 +59,9 @@
     "readingRoom": "Oxu zalına qayıt",
     "managerPanel": "Menecer paneli",
     "adminPanel": "Admin paneli",
-    "account": "Hesab menyusu"
+    "account": "Hesab menyusu",
+    "readingLists": "Oxu siyahıları",
+    "readingStatistics": "Oxu statistikası"
   },
   "layout": {
     "manager": "Redaktor masası",
@@ -105,7 +107,8 @@
     "searchAction": "Axtar",
     "newest": "Yeni gələnlər",
     "popular": "Ən çox endirilənlər",
-    "seeAll": "Hamısına bax"
+    "seeAll": "Hamısına bax",
+    "continue": "Oxumağa davam et"
   },
   "profile": {
     "title": "Profil",
@@ -248,7 +251,11 @@
     "report_already_sent": "Bu barədə şikayətin artıq göndərilib və hələ yoxlanılır.",
     "report_already_closed": "Bu şikayətə artıq baxılıb.",
     "book_not_published": "Yalnız saytda görünən kitabı gizlətmək olar.",
-    "book_not_hidden": "Bu kitab gizlədilməyib."
+    "book_not_hidden": "Bu kitab gizlədilməyib.",
+    "book_page_invalid": "Kitabda belə səhifə yoxdur.",
+    "note_not_found": "Qeyd tapılmadı.",
+    "note_too_many": "Bir kitaba ən çox 500 qeyd yazmaq olar.",
+    "readingStats_range": "1 ilə 1000 arasında tam ədəd yaz."
   },
   "image": {
     "hint": "JPG, PNG və ya WebP, maksimum 5 MB",
@@ -303,7 +310,9 @@
     "favorite": "Sevimlilərə əlavə et",
     "unfavorite": "Sevimlilərdən çıxar",
     "report": "Şikayət et",
-    "backToBook": "Kitabın səhifəsinə qayıt"
+    "backToBook": "Kitabın səhifəsinə qayıt",
+    "continue": "Davam et",
+    "readAgain": "Yenidən oxu"
   },
   "authors": {
     "title": "Müəlliflər",
@@ -560,5 +569,82 @@
     "byCategory": "Kateqoriyalar üzrə kitablar",
     "noDownloads": "Hələ heç bir kitab endirilməyib.",
     "asTable": "Cədvəl kimi göstər"
+  },
+  "reading": {
+    "lead": "Oxumağa başladığın kitab “Oxuyuram” siyahısına özü düşür.",
+    "list": "“{{name}}” üçün oxu siyahısı",
+    "add": "Siyahıya əlavə et",
+    "remove": "Siyahıdan çıxar",
+    "shelf": {
+      "Reading": "Oxuyuram",
+      "WantToRead": "Oxumaq istəyirəm",
+      "Finished": "Oxumuşam"
+    },
+    "moved": {
+      "Reading": "“{{name}}” indi “Oxuyuram” siyahısındadır",
+      "WantToRead": "“{{name}}” indi “Oxumaq istəyirəm” siyahısındadır",
+      "Finished": "“{{name}}” indi “Oxumuşam” siyahısındadır"
+    },
+    "removed": "“{{name}}” siyahıdan çıxarıldı",
+    "finishedOn": "Oxunub: {{date}}",
+    "addedOn": "Əlavə olunub: {{date}}",
+    "empty": {
+      "Reading": "Hazırda oxuduğun kitab yoxdur",
+      "WantToRead": "Bu siyahı hələ boşdur",
+      "Finished": "Hələ bitirdiyin kitab yoxdur"
+    },
+    "emptyText": {
+      "Reading": "Bir kitab aç, qaldığın səhifə burada görünəcək.",
+      "WantToRead": "Kitabın səhifəsində “Oxumaq istəyirəm” seç, kitab burada qalacaq.",
+      "Finished": "Kitabı bitirəndə “Oxumuşam” seç, statistikada da sayılacaq."
+    }
+  },
+  "reader": {
+    "tools": "Oxu alətləri",
+    "zoomIn": "Böyüt",
+    "zoomOut": "Kiçilt",
+    "zoomReset": "Ölçü {{percent}}, pəncərəyə uyğunlaşdır",
+    "fullscreen": "Tam ekran",
+    "exitFullscreen": "Tam ekrandan çıx",
+    "addBookmark": "Bu səhifəyə əlfəcin qoy",
+    "removeBookmark": "Əlfəcini götür",
+    "marks": "Əlfəcin və qeydlər",
+    "bookmarks": "Əlfəcinlər",
+    "notes": "Qeydlər",
+    "noBookmarks": "Hələ əlfəcin yoxdur.",
+    "noNotes": "Hələ qeyd yoxdur. Qeydlərini yalnız sən görürsən.",
+    "openPage": "{{page}} nömrəli səhifəni aç",
+    "pageLink": "Səhifə {{page}}",
+    "noteFor": "Qeyd, səhifə {{page}}",
+    "addNote": "Qeydi saxla",
+    "noteDeleted": "Qeyd silindi",
+    "deleteNoteTitle": "Qeydi sil",
+    "deleteNoteText": "Qeyd həmişəlik silinəcək.",
+    "lastPage": "Bu, kitabın son səhifəsidir.",
+    "finish": "Oxudum",
+    "finished": "Bu kitab “Oxumuşam” siyahısındadır.",
+    "writeReview": "Rəy yaz"
+  },
+  "readingStats": {
+    "lead": "Hədəfin və bitirdiyin kitablar. Bunu yalnız sən görürsən.",
+    "goal": "İllik hədəf",
+    "noGoal": "Bu il neçə kitab oxumaq istəyirsən?",
+    "noPastGoal": "Həmin il hədəf qoyulmayıb.",
+    "goalReached": "Hədəfə çatdın!",
+    "goalLeft_one": "Daha {{count}} kitab qalıb.",
+    "goalLeft_other": "Daha {{count}} kitab qalıb.",
+    "setGoal": "Hədəf qoy",
+    "changeGoal": "Hədəfi dəyiş",
+    "removeGoal": "Hədəfi sil",
+    "howMany": "Bu il oxumaq istədiyin kitabların sayı",
+    "goalSaved": "Hədəf yadda saxlanıldı",
+    "goalRemoved": "Hədəf silindi",
+    "books": "Oxunmuş kitab",
+    "pages": "Oxunmuş səhifə",
+    "readingNow": "Hazırda oxuyuram",
+    "wantToRead": "Oxumaq istəyirəm",
+    "byMonth": "Aylar üzrə",
+    "byMonthHint": "Kitab bitirildiyi ayda bütün səhifələri ilə sayılır.",
+    "byCategory": "Kateqoriyalar üzrə"
   }
 }

@@ -12,15 +12,17 @@ interface Props { variant: SidebarVariant; items: NavItem[]; heading?: string; s
 
 export function Shell({ variant, items, heading, sidebarFooter }: Props) {
   const { t } = useTranslation()
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   // Remembering where the menu was opened closes it by itself after navigation.
   const [menuOpenedAt, setMenuOpenedAt] = useState<string | null>(null)
   const isMenuOpen = menuOpenedAt === pathname
   const closeMenu = useCallback(() => setMenuOpenedAt(null), [])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
 
   return (
     <div className={`shell shell-${variant}`}>

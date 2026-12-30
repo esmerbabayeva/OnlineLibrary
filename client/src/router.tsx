@@ -70,7 +70,7 @@ export const router = createBrowserRouter([
       },
       {
         element: <RequireAuth />,
-        children: [lazyPage('books/:slug/read', async () => (await import('./pages/catalog/ReadPage')).ReadPage)],
+        children: [lazyPage('books/:slug/read', async () => (await import('./pages/reader/ReadPage')).ReadPage)],
       },
       {
         element: <ReaderLayout />,
@@ -85,6 +85,8 @@ export const router = createBrowserRouter([
           {
             element: <RequireAuth />,
             children: [
+              lazyPage('reading', async () => (await import('./pages/reading/ReadingListsPage')).ReadingListsPage),
+              lazyPage('reading/statistics', async () => (await import('./pages/reading/ReadingStatisticsPage')).ReadingStatisticsPage),
               lazyPage('favorites', async () => (await import('./pages/FavoritesPage')).FavoritesPage),
               lazyPage('upload', async () => (await import('./pages/uploads/UploadPages')).UploadPage),
               lazyPage('my-uploads', async () => (await import('./pages/uploads/MyUploadsPage')).MyUploadsPage),

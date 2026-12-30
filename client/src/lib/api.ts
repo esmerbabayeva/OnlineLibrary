@@ -40,6 +40,8 @@ interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE'
   body?: unknown
   signal?: AbortSignal
+  /** Lets the request finish after the page is closed. */
+  keepalive?: boolean
   /** Reports the sent share of a large upload, from 0 to 1. */
   onProgress?: (share: number) => void
 }
@@ -58,7 +60,7 @@ export function setSessionLostHandler(handler: () => void) {
   onSessionLost = handler
 }
 
-async function send(path: string, { method = 'GET', body, signal, onProgress }: RequestOptions): Promise<Response> {
+async function send(path: string, { method = 'GET', body, signal, keepalive, onProgress }: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {}
   if (accessToken) headers.Authorization = `Bearer ${accessToken}`
   const isForm = body instanceof FormData
@@ -70,6 +72,7 @@ async function send(path: string, { method = 'GET', body, signal, onProgress }: 
       method,
       headers,
       signal,
+      keepalive,
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     })
   } catch (error) {

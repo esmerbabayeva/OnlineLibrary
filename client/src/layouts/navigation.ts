@@ -1,5 +1,5 @@
 import {
-  BookOpen, Flag, Heart, Home, LayoutDashboard, LibraryBig, MessageSquareText, PenTool, Stamp, Tags, Upload, UserRound,
+  BookMarked, BookOpen, ChartColumn, Flag, Heart, Home, LayoutDashboard, LibraryBig, MessageSquareText, PenTool, Stamp, Tags, Upload, UserRound,
   UsersRound, BookUp, type LucideIcon,
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
@@ -22,6 +22,8 @@ export const readerNav: NavItem[] = [
   { to: '/books', label: 'nav.books', icon: BookOpen },
   { to: '/categories', label: 'nav.categories', icon: Tags },
   { to: '/authors', label: 'nav.authors', icon: PenTool },
+  { to: '/reading', label: 'nav.readingLists', icon: BookMarked, end: true },
+  { to: '/reading/statistics', label: 'nav.readingStatistics', icon: ChartColumn },
   { to: '/favorites', label: 'nav.favorites', icon: Heart },
   { to: '/upload', label: 'nav.upload', icon: Upload },
   { to: '/my-uploads', label: 'nav.myUploads', icon: BookUp },

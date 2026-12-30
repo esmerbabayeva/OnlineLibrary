@@ -5,6 +5,7 @@ import { useToast } from '../components/toast'
 import { translateError } from '../i18n'
 import { api, download, errorCode } from './api'
 import { CATALOG, useCatalogRefresh, type BookDetails } from './catalog'
+import type { ReadingPlace } from './reading'
 
 export interface Reviewer { fullName: string; avatarKey: string | null }
 
@@ -12,17 +13,17 @@ export interface ReviewItem { id: string; user: Reviewer; rating: number; text: 
 
 export interface OwnReview { id: string; rating: number; text: string | null; isHidden: boolean }
 
-export interface ReaderBook { isFavorite: boolean; review: OwnReview | null }
+export interface ReaderBook { isFavorite: boolean; review: OwnReview | null; reading: ReadingPlace | null }
 
 export const REPORT_TYPES = ['Copyright', 'WrongInfo', 'BrokenFile'] as const
 export type ReportType = (typeof REPORT_TYPES)[number]
 
-const readerBookPath = (bookId: string) => `/me/books/${bookId}`
+export const readerBookPath = (bookId: string) => `/me/books/${bookId}`
 
-export function useReaderBook(bookId: string) {
+export function useReaderBook(bookId: string, refetchOnMount: boolean | 'always' = true) {
   const { user } = useAuth()
   const path = readerBookPath(bookId)
-  return useQuery({ queryKey: [CATALOG, path], queryFn: ({ signal }) => api<ReaderBook>(path, { signal }), enabled: !!user })
+  return useQuery({ queryKey: [CATALOG, path], queryFn: ({ signal }) => api<ReaderBook>(path, { signal }), enabled: !!user, refetchOnMount })
 }
 
 /** Sends a guest to the login page and brings them back to the same book. */
@@ -44,7 +45,7 @@ export function useFavoriteToggle(bookId: string) {
     onMutate: async (isFavorite) => {
       await queryClient.cancelQueries({ queryKey: key })
       const before = queryClient.getQueryData<ReaderBook>(key)
-      queryClient.setQueryData<ReaderBook>(key, { isFavorite, review: before?.review ?? null })
+      queryClient.setQueryData<ReaderBook>(key, { review: null, reading: null, ...before, isFavorite })
       return before
     },
     onError: (error, _, before) => {

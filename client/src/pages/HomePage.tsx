@@ -3,7 +3,9 @@ import { Search } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
 import { BookShelf, BookShelfSkeleton } from '../components/BookShelf'
+import { ContinueReading } from '../components/ContinueReading'
 import { ErrorState } from '../components/states'
 import { Shelf } from '../components/Shelf'
 import { Button } from '../components/ui'
@@ -16,6 +18,7 @@ const SHELF_SIZE = 6
 
 export function HomePage() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   usePageTitle(t('nav.home'))
 
   return (
@@ -28,6 +31,7 @@ export function HomePage() {
         </div>
         <CategoryShelf />
       </section>
+      {user && <ContinueReading />}
       <BookSection title={t('home.newest')} sort="Newest" />
       <BookSection title={t('home.popular')} sort="Downloads" />
     </>
