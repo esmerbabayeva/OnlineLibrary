@@ -6,6 +6,7 @@ import { Outlet, useLocation } from 'react-router'
 import { LanguageToggle, ThemeToggle } from '../components/Preferences'
 import { AccountMenu } from './AccountMenu'
 import type { NavItem } from './navigation'
+import { NotificationBell } from './NotificationBell'
 import { Sidebar, type SidebarVariant } from './Sidebar'
 
 interface Props { variant: SidebarVariant; items: NavItem[]; heading?: string; sidebarFooter?: ReactNode }
@@ -50,6 +51,7 @@ export function Shell({ variant, items, heading, sidebarFooter }: Props) {
           <div className="topbar-actions">
             <LanguageToggle />
             <ThemeToggle />
+            <NotificationBell />
             <AccountMenu />
           </div>
         </div>

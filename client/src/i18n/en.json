@@ -63,7 +63,8 @@
     "account": "Account menu",
     "readingLists": "Reading lists",
     "readingStatistics": "Reading statistics",
-    "collections": "Collections"
+    "collections": "Collections",
+    "requests": "Book requests"
   },
   "layout": {
     "manager": "Editor's desk",
@@ -261,7 +262,12 @@
     "file_pdf_duplicate": "This PDF is already on the site or waiting for review. Try finding the book in the search.",
     "collection_not_found": "Collection not found.",
     "collection_too_many": "You can have up to 100 collections.",
-    "collection_full": "A collection can hold up to 100 books."
+    "collection_full": "A collection can hold up to 100 books.",
+    "request_not_found": "The request was not found.",
+    "request_already_sent": "You have already asked for this book and the request is still open.",
+    "request_already_answered": "This request has already been answered.",
+    "request_limit_reached": "You can have at most 20 open requests. Withdraw one or wait for an answer.",
+    "request_book_required": "Choose a book from the list."
   },
   "image": {
     "hint": "JPG, PNG or WebP, up to 5 MB",
@@ -336,7 +342,14 @@
     "emptyTitle": "No authors found",
     "emptyText": "Try another spelling of the name.",
     "notFoundTitle": "Author not found",
-    "notFoundText": "The page was removed or the address is wrong."
+    "notFoundText": "The page was removed or the address is wrong.",
+    "following": "Following",
+    "follow": "Follow",
+    "unfollow": "Stop following",
+    "followed": "You follow {{name}} now. We will tell you about new books.",
+    "unfollowed": "You no longer follow {{name}}",
+    "noneFollowed": "You are not following anyone yet",
+    "noneFollowedText": "Press “Follow” on the page of an author."
   },
   "categories": {
     "lead": "Pull out a drawer of the card catalogue.",
@@ -705,5 +718,64 @@
     "emptyText": "There are no books in this collection right now.",
     "notFoundTitle": "Collection not found",
     "notFoundText": "It was deleted, closed by its owner, or the address is wrong."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "lead": "Answers about your books and requests, and new books by authors you follow.",
+    "unreadCount_one": "Notifications, {{count}} unread",
+    "unreadCount_other": "Notifications, {{count}} unread",
+    "readAll": "Mark all as read",
+    "unread": "Unread",
+    "reason": "Reason: {{reason}}",
+    "BookApproved": "“{{title}}” was approved and everyone can read it now",
+    "BookRejected": "“{{title}}” was rejected. You can correct it and send it again",
+    "NewBook": "New book by {{author}}: “{{title}}”",
+    "RequestFulfilled": "The book you asked for is here: “{{title}}”",
+    "RequestDeclined": "Your request for “{{title}}” was declined",
+    "emptyTitle": "No notifications",
+    "emptyText": "News will appear here when you follow an author, upload a book or ask for one."
+  },
+  "requests": {
+    "lead": "Ask for a book that is not on the site. The answer comes as a notification and by email.",
+    "new": "Request a book",
+    "mine": "My requests",
+    "open": "Open requests",
+    "author": "Author",
+    "authorHint": "Leave it empty if you are not sure",
+    "note": "Note",
+    "noteHint": "For example, the language or edition you need. Other readers see the note but not your name.",
+    "send": "Send request",
+    "sent": "Your request was sent",
+    "maybeHere": "It may already be on the site:",
+    "withdraw": "Withdraw",
+    "withdrawTitle": "Withdraw the request",
+    "withdrawText": "The request for “{{name}}” will be deleted.",
+    "withdrawn": "Request withdrawn: {{name}}",
+    "count_one": "{{count}} request",
+    "count_other": "{{count}} requests",
+    "notFoundTitle": "No such request",
+    "noneMine": "You have not asked for a book yet",
+    "noneMineText": "Press “Request a book” when you cannot find what you are looking for.",
+    "noneOpen": "No open requests",
+    "noneOpenText": "Books that readers are looking for will appear here.",
+    "openHint": "If you have one of these books and the right to share it, send it to us.",
+    "bookGone": "The book that was found is not visible on the site now.",
+    "emptyTitle": "No requests",
+    "emptyText": "Requests for books that are not on the site will appear here.",
+    "found": "Book found",
+    "foundTitle": "Answer with a book",
+    "foundText": "Choose the book that matches “{{name}}”. The reader will get a notification and an email.",
+    "choose": "Choose the book",
+    "noBook": "There is no such book on the site.",
+    "answer": "Send answer",
+    "answered": "The answer was sent",
+    "declineTitle": "Decline the request",
+    "declineHint": "The reader will see this reason on the site and in the email.",
+    "answeredBy": "Answered by {{name}}, {{date}}"
+  },
+  "requestStatus": {
+    "Open": "Waiting",
+    "Fulfilled": "Found",
+    "Declined": "Declined"
   }
 }

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useAuth } from '../../auth/AuthContext'
 import { SearchBox, Select } from '../../components/filters'
 import { Pagination } from '../../components/Pagination'
 import { Portrait } from '../../components/Portrait'
@@ -12,16 +13,25 @@ import { useListParams } from '../../lib/useListParams'
 
 export function AuthorsPage() {
   const { t } = useTranslation()
+  const { user, isLoading } = useAuth()
   const list = useListParams()
-  const authors = useCatalogPage<AuthorListItem>(`/authors?${list.query}`)
+  const isFollowed = !!user && list.get('view') === 'followed'
+  const [search, sort, page] = [list.get('search'), list.get('sort') || 'Name', list.get('page') || '1']
+  const authors = useCatalogPage<AuthorListItem>(`${isFollowed ? '/me' : ''}/authors?${new URLSearchParams({ search, sort, page })}`, !isLoading)
   usePageTitle(t('authors.title'))
 
   return (
     <>
       <PageHeader title={t('authors.title')} lead={authors.data && t('authors.count', { count: authors.data.totalCount })} />
+      {user && (
+        <nav className="tabs" aria-label={t('authors.title')}>
+          <Link to="?" aria-current={isFollowed ? undefined : 'page'}>{t('authors.all')}</Link>
+          <Link to="?view=followed" aria-current={isFollowed ? 'page' : undefined}>{t('authors.following')}</Link>
+        </nav>
+      )}
       <div className="filters">
-        <SearchBox value={list.get('search')} label={t('authors.search')} onSearch={list.search} />
-        <Select label={t('books.sort')} value={list.get('sort') || 'Name'} onChange={(sort) => list.change({ sort })}
+        <SearchBox key={String(isFollowed)} value={search} label={t('authors.search')} onSearch={list.search} />
+        <Select label={t('books.sort')} value={sort} onChange={(sort) => list.change({ sort })}
           options={[['Name', t('authors.sortName')], ['Books', t('authors.sortBooks')], ['Newest', t('books.sortNewest')]]} />
       </div>
 
@@ -33,8 +43,9 @@ export function AuthorsPage() {
               <Pagination page={authors.data.page} totalPages={authors.data.totalPages} onChange={(page) => list.change({ page: String(page) })} />
             </>
           ) : (
-            <EmptyState title={t('authors.emptyTitle')} text={t('authors.emptyText')}>
-              {list.query && <Button variant="secondary" onClick={list.clear}>{t('common.clearFilters')}</Button>}
+            <EmptyState title={t(isFollowed && !search ? 'authors.noneFollowed' : 'authors.emptyTitle')}
+              text={t(isFollowed && !search ? 'authors.noneFollowedText' : 'authors.emptyText')}>
+              {search && <Button variant="secondary" onClick={() => list.search('')}>{t('common.clearFilters')}</Button>}
             </EmptyState>
           )}
     </>

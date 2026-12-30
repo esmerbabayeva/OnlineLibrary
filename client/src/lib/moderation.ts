@@ -3,7 +3,7 @@ import { useCatalog, useCatalogAction, type BookListItem, type CategoryRef } fro
 import type { ReportType, Reviewer } from './reader'
 import { useTranslation } from 'react-i18next'
 
-export interface StaffSummary { pendingBooks: number; openReports: number }
+export interface StaffSummary { pendingBooks: number; openReports: number; openRequests: number }
 
 export interface ManagedReview {
   id: string
@@ -52,7 +52,7 @@ export interface Statistics {
   popularBooks: { slug: string; title: string; downloads: number }[]
 }
 
-const NOTHING: StaffSummary = { pendingBooks: 0, openReports: 0 }
+const NOTHING: StaffSummary = { pendingBooks: 0, openReports: 0, openRequests: 0 }
 
 export const useStaffSummary = () => useCatalog<StaffSummary>('/manage/summary').data ?? NOTHING
 

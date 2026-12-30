@@ -1,0 +1,60 @@
+/* The bell in the top bar */
+.bell { position: relative; }
+.bell .nav-count { position: absolute; top: 1px; right: 0; min-width: 20px; margin: 0; padding: 0 5px; font-size: 0.78rem; }
+
+/* Notifications */
+.notifications { display: grid; border-top: 1px solid var(--line); }
+.notifications li { border-bottom: 1px solid var(--line); }
+.notification {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  padding: 18px 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.notification:hover { background: var(--accent-wash); }
+.notification > svg { margin-top: 2px; color: var(--ink-soft); }
+.notification[data-unread='true'] > svg { color: var(--accent-text); }
+.notification-text { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.notification-text strong { font-weight: 400; }
+.notification[data-unread='true'] strong { font-weight: 700; }
+.unread-dot { width: 12px; height: 12px; margin-top: 8px; border-radius: 50%; background: var(--accent-text); }
+
+/* Book requests */
+.request-row {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--page);
+}
+.request-row h2 { margin-top: 6px; overflow-wrap: anywhere; }
+.request-row p { overflow-wrap: anywhere; }
+.request-row > .actions, .request-row > .button { margin-top: 12px; }
+.request-hint { margin-bottom: 20px; }
+.request-book { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 16px; color: inherit; overflow-wrap: anywhere; }
+
+.matching-books:empty { display: none; }
+.matching-books { padding: 12px 14px; border-radius: var(--radius); background: var(--accent-wash); overflow-wrap: anywhere; }
+
+.book-choice { display: grid; gap: 4px; min-height: 90px; margin: 0; padding: 0; border: 0; }
+.book-choice[data-stale='true'] { opacity: 0.6; }
+.book-choice label {
+  display: grid;
+  grid-template-columns: auto 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.book-choice label:hover { background: var(--accent-wash); }
+.book-choice label:has(:checked) { border-color: var(--accent-text); background: var(--accent-wash); }
+.book-choice input { width: 20px; height: 20px; accent-color: var(--accent-text); }
+.book-choice label > span:last-child { display: grid; overflow-wrap: anywhere; }
+
+.author-header .button { margin-top: 18px; }

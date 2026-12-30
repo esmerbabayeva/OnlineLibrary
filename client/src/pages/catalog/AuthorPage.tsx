@@ -10,6 +10,7 @@ import { countryName } from '../../lib/countries'
 import { formatPartialDate, formatRange } from '../../lib/format'
 import { usePageTitle } from '../../lib/hooks'
 import { useListParams } from '../../lib/useListParams'
+import { FollowButton } from './FollowButton'
 
 export function AuthorPage() {
   const { t } = useTranslation()
@@ -49,6 +50,7 @@ function AuthorView({ author }: { author: Author }) {
           <h1>{author.fullName}</h1>
           {details.length > 0 && <p className="lead">{details.join(', ')}</p>}
           <p className="prose">{bio ?? t('authors.noBio')}</p>
+          <FollowButton author={author} />
         </div>
       </header>
       <AuthorBooks slug={author.slug} />

@@ -23,6 +23,7 @@ const staffSections = (): RouteObject[] => [
   lazyPage('categories', async () => (await import('./pages/manage/ManageCategoriesPage')).ManageCategoriesPage),
   lazyPage('reviews', async () => (await import('./pages/manage/ManageReviewsPage')).ManageReviewsPage),
   lazyPage('reports', async () => (await import('./pages/manage/ReportsPage')).ReportsPage),
+  lazyPage('requests', async () => (await import('./pages/manage/ManageRequestsPage')).ManageRequestsPage),
 ]
 
 export const router = createBrowserRouter([
@@ -93,6 +94,8 @@ export const router = createBrowserRouter([
               lazyPage('upload', async () => (await import('./pages/uploads/UploadPages')).UploadPage),
               lazyPage('my-uploads', async () => (await import('./pages/uploads/MyUploadsPage')).MyUploadsPage),
               lazyPage('my-uploads/:id', async () => (await import('./pages/uploads/UploadPages')).EditUploadPage),
+              lazyPage('requests', async () => (await import('./pages/requests/RequestsPage')).RequestsPage),
+              lazyPage('notifications', async () => (await import('./pages/NotificationsPage')).NotificationsPage),
               lazyPage('profile', async () => (await import('./pages/account/ProfilePage')).ProfilePage),
             ],
           },

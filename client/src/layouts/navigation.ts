@@ -1,6 +1,6 @@
 import {
-  BookMarked, BookOpen, ChartColumn, Flag, Heart, Home, LayoutDashboard, Library, LibraryBig, MessageSquareText, PenTool, Stamp, Tags, Upload, UserRound,
-  UsersRound, BookUp, type LucideIcon,
+  BookMarked, BookOpen, BookPlus, BookUp, ChartColumn, Flag, Heart, Home, LayoutDashboard, Library, LibraryBig, MessageSquareText, PenTool, Stamp, Tags,
+  Upload, UserRound, UsersRound, type LucideIcon,
 } from 'lucide-react'
 import type { ParseKeys } from 'i18next'
 import type { CSSProperties } from 'react'
@@ -28,6 +28,7 @@ export const readerNav: NavItem[] = [
   { to: '/favorites', label: 'nav.favorites', icon: Heart },
   { to: '/upload', label: 'nav.upload', icon: Upload },
   { to: '/my-uploads', label: 'nav.myUploads', icon: BookUp },
+  { to: '/requests', label: 'nav.requests', icon: BookPlus },
   { to: '/profile', label: 'nav.profile', icon: UserRound },
 ]
 
@@ -39,6 +40,7 @@ const staffNav = (base: string): NavItem[] => [
   { to: `${base}/categories`, label: 'nav.categories', icon: Tags },
   { to: `${base}/reviews`, label: 'nav.reviews', icon: MessageSquareText },
   { to: `${base}/reports`, label: 'nav.reports', icon: Flag },
+  { to: `${base}/requests`, label: 'nav.requests', icon: BookPlus },
 ]
 
 export const managerNav = staffNav('/manager')
@@ -48,7 +50,7 @@ export const adminNav: NavItem[] = [
   { to: '/admin/users', label: 'nav.users', icon: UsersRound },
 ]
 
-export function withCounts(items: NavItem[], { pendingBooks, openReports }: StaffSummary): NavItem[] {
-  const counts: Partial<Record<ParseKeys, number>> = { 'nav.pending': pendingBooks, 'nav.reports': openReports }
+export function withCounts(items: NavItem[], { pendingBooks, openReports, openRequests }: StaffSummary): NavItem[] {
+  const counts: Partial<Record<ParseKeys, number>> = { 'nav.pending': pendingBooks, 'nav.reports': openReports, 'nav.requests': openRequests }
   return items.map((item) => ({ ...item, count: counts[item.label] }))
 }

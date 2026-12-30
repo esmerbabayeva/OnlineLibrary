@@ -63,7 +63,8 @@
     "account": "Hesab menyusu",
     "readingLists": "Oxu siyahıları",
     "readingStatistics": "Oxu statistikası",
-    "collections": "Kolleksiyalar"
+    "collections": "Kolleksiyalar",
+    "requests": "Kitab sorğuları"
   },
   "layout": {
     "manager": "Redaktor masası",
@@ -261,7 +262,12 @@
     "file_pdf_duplicate": "Bu PDF artıq saytdadır və ya yoxlanılır. Kitabı axtarışda tapa bilərsən.",
     "collection_not_found": "Kolleksiya tapılmadı.",
     "collection_too_many": "Ən çox 100 kolleksiya yaratmaq olar.",
-    "collection_full": "Bir kolleksiyada ən çox 100 kitab ola bilər."
+    "collection_full": "Bir kolleksiyada ən çox 100 kitab ola bilər.",
+    "request_not_found": "Sorğu tapılmadı.",
+    "request_already_sent": "Bu kitabı artıq istəmisən, sorğun cavab gözləyir.",
+    "request_already_answered": "Bu sorğuya artıq cavab verilib.",
+    "request_limit_reached": "Eyni anda ən çox 20 sorğun gözləyə bilər. Birini geri götür və ya cavabı gözlə.",
+    "request_book_required": "Siyahıdan kitab seç."
   },
   "image": {
     "hint": "JPG, PNG və ya WebP, maksimum 5 MB",
@@ -336,7 +342,14 @@
     "emptyTitle": "Müəllif tapılmadı",
     "emptyText": "Adın başqa yazılışını yoxla.",
     "notFoundTitle": "Müəllif tapılmadı",
-    "notFoundText": "Səhifə silinib və ya ünvan səhvdir."
+    "notFoundText": "Səhifə silinib və ya ünvan səhvdir.",
+    "following": "İzlədiklərim",
+    "follow": "İzlə",
+    "unfollow": "İzləməyi dayandır",
+    "followed": "İzləyirsən: {{name}}. Yeni kitabı çıxanda bildiriş gələcək.",
+    "unfollowed": "Daha izləmirsən: {{name}}",
+    "noneFollowed": "Hələ heç kimi izləmirsən",
+    "noneFollowedText": "Müəllifin səhifəsində “İzlə” düyməsini bas."
   },
   "categories": {
     "lead": "Kartotekadan bir siyirtmə aç.",
@@ -705,5 +718,64 @@
     "emptyText": "Bu kolleksiyada hazırda kitab yoxdur.",
     "notFoundTitle": "Kolleksiya tapılmadı",
     "notFoundText": "Kolleksiya silinib, bağlanıb və ya ünvan səhvdir."
+  },
+  "notifications": {
+    "title": "Bildirişlər",
+    "lead": "Kitablarına və sorğularına gələn cavablar, izlədiyin müəlliflərin yeni kitabları.",
+    "unreadCount_one": "Bildirişlər, {{count}} oxunmamış",
+    "unreadCount_other": "Bildirişlər, {{count}} oxunmamış",
+    "readAll": "Hamısını oxunmuş say",
+    "unread": "Oxunmayıb",
+    "reason": "Səbəb: {{reason}}",
+    "BookApproved": "“{{title}}” təsdiqləndi, artıq hamı oxuya bilər",
+    "BookRejected": "“{{title}}” rədd edildi. Düzəldib yenidən göndərə bilərsən",
+    "NewBook": "{{author}}: yeni kitab, “{{title}}”",
+    "RequestFulfilled": "İstədiyin kitab saytdadır: “{{title}}”",
+    "RequestDeclined": "“{{title}}” sorğun rədd edildi",
+    "emptyTitle": "Bildiriş yoxdur",
+    "emptyText": "Müəllif izləyəndə, kitab yükləyəndə və ya kitab istəyəndə xəbərlər burada görünəcək."
+  },
+  "requests": {
+    "lead": "Saytda olmayan kitabı buradan istə. Cavab saytda bildiriş kimi və emailə gələcək.",
+    "new": "Kitab istə",
+    "mine": "Mənim sorğularım",
+    "open": "Açıq sorğular",
+    "author": "Müəllif",
+    "authorHint": "Bilmirsənsə, boş saxla",
+    "note": "Qeyd",
+    "noteHint": "Məsələn: hansı dildə və ya nəşrdə lazımdır. Qeydi başqa oxucular da görür, adın görünmür.",
+    "send": "Sorğunu göndər",
+    "sent": "Sorğun göndərildi",
+    "maybeHere": "Bəlkə axtardığın artıq saytdadır:",
+    "withdraw": "Geri götür",
+    "withdrawTitle": "Sorğunu geri götür",
+    "withdrawText": "“{{name}}” sorğusu silinəcək.",
+    "withdrawn": "Sorğu geri götürüldü: {{name}}",
+    "count_one": "{{count}} sorğu",
+    "count_other": "{{count}} sorğu",
+    "notFoundTitle": "Belə sorğu tapılmadı",
+    "noneMine": "Hələ kitab istəməmisən",
+    "noneMineText": "Axtardığını tapmayanda “Kitab istə” düyməsini bas.",
+    "noneOpen": "Açıq sorğu yoxdur",
+    "noneOpenText": "Oxucuların axtardığı kitablar burada görünəcək.",
+    "openHint": "Bu kitablardan biri səndədirsə və paylaşmaq hüququn varsa, onu göndər.",
+    "bookGone": "Tapılan kitab hazırda saytda görünmür.",
+    "emptyTitle": "Sorğu yoxdur",
+    "emptyText": "Oxucular saytda olmayan kitabı istəyəndə burada görünəcək.",
+    "found": "Kitab tapıldı",
+    "foundTitle": "Sorğuya kitabla cavab ver",
+    "foundText": "“{{name}}” sorğusuna uyğun kitabı seç. Oxucuya bildiriş və email gedəcək.",
+    "choose": "Kitabı seç",
+    "noBook": "Belə kitab saytda yoxdur.",
+    "answer": "Cavabı göndər",
+    "answered": "Cavab göndərildi",
+    "declineTitle": "Sorğunu rədd et",
+    "declineHint": "Oxucu bu səbəbi saytda və emaildə görəcək.",
+    "answeredBy": "Cavab verən: {{name}}, {{date}}"
+  },
+  "requestStatus": {
+    "Open": "Gözləyir",
+    "Fulfilled": "Tapılıb",
+    "Declined": "Rədd edilib"
   }
 }

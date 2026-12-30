@@ -57,7 +57,12 @@ function Catalogue({ title, category }: { title: string; category?: string }) {
             </>
           ) : isFiltered ? (
             <EmptyState title={t('books.emptyTitle')} text={t('books.emptyText')}>
-              <Button variant="secondary" onClick={list.clear}>{t('common.clearFilters')}</Button>
+              <div className="actions">
+                <Button variant="secondary" onClick={list.clear}>{t('common.clearFilters')}</Button>
+                {list.get('search') && (
+                  <Link to={`/requests?${new URLSearchParams({ title: list.get('search') })}`} className="button button-primary">{t('requests.new')}</Link>
+                )}
+              </div>
             </EmptyState>
           ) : <EmptyState title={t('books.noneTitle')} text={t('books.noneText')} />}
     </>
