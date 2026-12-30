@@ -9,6 +9,7 @@ import { usePageTitle } from '../../lib/hooks'
 import { setTheme, useTheme } from '../../lib/theme'
 import { mismatch, useForm } from '../../lib/useForm'
 import { useLanguage } from '../../lib/useLanguage'
+import { InterestsSection } from './InterestsSection'
 
 export function ProfilePage() {
   const { t } = useTranslation()
@@ -18,6 +19,7 @@ export function ProfilePage() {
       <PageHeader title={t('profile.title')} lead={t('profile.lead')} />
       <PhotoSection />
       <DetailsSection />
+      <InterestsSection />
       <PreferencesSection />
       <PasswordSection />
     </div>

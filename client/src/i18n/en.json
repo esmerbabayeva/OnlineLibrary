@@ -18,7 +18,8 @@
     "clearFilters": "Clear filters",
     "edit": "Edit",
     "delete": "Delete",
-    "choose": "Choose"
+    "choose": "Choose",
+    "done": "Done"
   },
   "theme": {
     "label": "Theme",
@@ -61,7 +62,8 @@
     "adminPanel": "Admin panel",
     "account": "Account menu",
     "readingLists": "Reading lists",
-    "readingStatistics": "Reading statistics"
+    "readingStatistics": "Reading statistics",
+    "collections": "Collections"
   },
   "layout": {
     "manager": "Editor's desk",
@@ -255,7 +257,11 @@
     "book_page_invalid": "The book has no such page.",
     "note_not_found": "The note was not found.",
     "note_too_many": "A book can hold up to 500 notes.",
-    "readingStats_range": "Enter a whole number from 1 to 1000."
+    "readingStats_range": "Enter a whole number from 1 to 1000.",
+    "file_pdf_duplicate": "This PDF is already on the site or waiting for review. Try finding the book in the search.",
+    "collection_not_found": "Collection not found.",
+    "collection_too_many": "You can have up to 100 collections.",
+    "collection_full": "A collection can hold up to 100 books."
   },
   "image": {
     "hint": "JPG, PNG or WebP, up to 5 MB",
@@ -312,7 +318,9 @@
     "report": "Report",
     "backToBook": "Back to the book page",
     "continue": "Continue",
-    "readAgain": "Read again"
+    "readAgain": "Read again",
+    "similar": "Similar books",
+    "collect": "Add to a collection"
   },
   "authors": {
     "title": "Authors",
@@ -646,5 +654,56 @@
     "byMonth": "By month",
     "byMonthHint": "A book counts with all its pages in the month it was finished.",
     "byCategory": "By category"
+  },
+  "forYou": {
+    "title": "For you",
+    "change": "Change interests",
+    "choose": "Choose your interests",
+    "invitation": "Tell us what you like to read and we will fill this shelf for you."
+  },
+  "interests": {
+    "title": "My interests",
+    "lead": "The “For you” shelf on the home page follows the categories you choose and the books you like.",
+    "saved": "Your interests are saved"
+  },
+  "collections": {
+    "lead": "Books that readers have gathered around a theme.",
+    "shared": "Shared",
+    "mine": "My collections",
+    "all": "All collections",
+    "search": "Search collections",
+    "new": "New collection",
+    "edit": "Edit collection",
+    "name": "Name",
+    "description": "Description",
+    "makePublic": "Let everyone see it",
+    "publicHint": "A shared collection appears on the site with your name. Otherwise only you can see it.",
+    "create": "Create",
+    "createAndAdd": "Create and add",
+    "createdWithBook": "The book was added to “{{name}}”",
+    "saved": "Collection saved",
+    "collect": "Add to a collection",
+    "public": "Everyone can see it",
+    "private": "Only I can see it",
+    "by": "Gathered by {{name}}",
+    "updated": "last changed {{date}}",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "linkNotCopied": "The link could not be copied. Take it from the address bar.",
+    "arrange": "Change order",
+    "moveUp": "Move “{{name}}” up",
+    "moveDown": "Move “{{name}}” down",
+    "takeOut": "Take “{{name}}” out of the collection",
+    "deleteTitle": "Delete collection",
+    "deleteText": "“{{name}}” will be deleted for good. The books stay on the site.",
+    "deleted": "“{{name}}” was deleted",
+    "noneShared": "Nobody has shared a collection yet",
+    "noneMine": "You have no collections yet",
+    "noneText": "Create a collection, then add books to it from their pages.",
+    "emptyTitle": "This shelf is still empty",
+    "emptyMine": "Press “Add to a collection” on the page of a book.",
+    "emptyText": "There are no books in this collection right now.",
+    "notFoundTitle": "Collection not found",
+    "notFoundText": "It was deleted, closed by its owner, or the address is wrong."
   }
 }

@@ -1,0 +1,70 @@
+/* For you */
+.invitation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.invitation p { max-width: 52ch; font-size: 1.125rem; }
+
+#interests { scroll-margin-top: 20px; }
+.interests { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; margin: 0 0 24px; padding: 0; border: 0; }
+.interests label { position: relative; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 18px 6px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); font-weight: 600; transition: background-color 0.15s, border-color 0.15s; }
+.interests label:hover { border-color: var(--accent-text); }
+.interests input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.interests label:has(:checked) { border-color: var(--pastel); background: var(--pastel); color: var(--on-pastel); }
+.interests label:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Collections: a few books put together on a short shelf */
+.collections { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 44px 32px; transition: opacity 0.15s; }
+.collections[data-stale='true'] { opacity: 0.6; }
+.collection-card { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; height: 100%; color: inherit; text-decoration: none; }
+.collection-card strong { font: 600 1.25rem/1.3 var(--font-title); overflow-wrap: anywhere; }
+.collection-card:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+.collection-card > span:not(.collection-shelf, .stamp) { color: var(--ink-soft); overflow-wrap: anywhere; }
+.collection-card > .collection-about { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.collection-shelf { position: relative; display: flex; align-items: flex-end; height: 158px; margin-bottom: 26px; padding: 0 18px; }
+.collection-shelf::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(var(--board) 60%, var(--board-edge) 60%);
+  box-shadow: 0 10px 14px -10px rgb(var(--shadow) / 0.5);
+}
+.collection-shelf .cover { flex: none; width: 92px; transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.3, 1.2); }
+.collection-shelf .cover + .cover { margin-left: -46px; }
+.collection-shelf .cover:nth-child(2) { width: 98px; }
+.collection-shelf .cover:nth-child(3) { width: 88px; }
+.collection-shelf .cover:nth-child(4) { width: 95px; }
+.collection-card:hover .cover:nth-child(2) { transform: translateX(4px); }
+.collection-card:hover .cover:nth-child(3) { transform: translateX(8px); }
+.collection-card:hover .cover:nth-child(4) { transform: translateX(12px); }
+.collection-card .stamp { justify-self: start; margin-top: 4px; }
+
+.collection-header { display: grid; gap: 14px; margin-bottom: 36px; }
+.collection-header h1 { overflow-wrap: anywhere; }
+.collection-header .prose { font-size: 1.125rem; }
+.collection-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--ink-soft); }
+.collection-header .actions { margin-top: 6px; }
+
+.arrange-list { max-width: 760px; margin: 0; padding: 0; list-style: none; }
+.arrange-list > li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 18px; padding: 12px 0; border-top: 1px solid var(--line); }
+.arrange-list > li:first-child { border-top: 0; }
+.arrange-list strong { display: block; font: 600 1.08rem/1.3 var(--font-title); overflow-wrap: anywhere; }
+.arrange-list li > span > span { color: var(--ink-soft); }
+.arrange-list .row-actions { flex-wrap: nowrap; }
+.arrange-list [aria-disabled='true'] { opacity: 0.35; cursor: default; }
+.arrange-list [aria-disabled='true']:hover { background: none; }
+
+/* The book page: into which collections */
+.collect-list { max-height: 260px; margin: 18px 0 0; overflow-y: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.collect-list > li + li { border-top: 1px solid var(--line); }
+.collect-list .check-box { align-items: center; padding: 10px 14px; }
+.collect-list .check-box:hover { background: var(--accent-wash); }
+.collect-list input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent-text); }
+.collect-list span { overflow-wrap: anywhere; }
+.collect-list small { display: block; font-size: 0.95rem; color: var(--ink-soft); }
+.collect-new { gap: 12px; }
+.dialog > .skeleton-rows { margin-top: 18px; }
+
+@media (max-width: 560px) {
+  .arrange-list > li { grid-template-columns: 40px minmax(0, 1fr); gap: 4px 16px; }
+  .arrange-list .row-actions { grid-column: 2; justify-content: flex-start; margin-left: -12px; }
+}

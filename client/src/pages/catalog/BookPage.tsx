@@ -11,6 +11,7 @@ import { formatDate, formatMegabytes, formatNumber, formatRating } from '../../l
 import { usePageTitle } from '../../lib/hooks'
 import { BookActions } from './BookActions'
 import { BookReviews } from './BookReviews'
+import { SimilarBooks } from './SimilarBooks'
 
 export function BookPage() {
   const { t } = useTranslation()
@@ -24,6 +25,7 @@ export function BookPage() {
     <>
       <BookView book={book.data} />
       <BookReviews key={book.data.id} book={book.data} />
+      <SimilarBooks bookId={book.data.id} />
     </>
   )
 }

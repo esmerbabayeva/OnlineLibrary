@@ -18,7 +18,8 @@
     "clearFilters": "Filtrləri təmizlə",
     "edit": "Redaktə et",
     "delete": "Sil",
-    "choose": "Seç"
+    "choose": "Seç",
+    "done": "Hazırdır"
   },
   "theme": {
     "label": "Mövzu",
@@ -61,7 +62,8 @@
     "adminPanel": "Admin paneli",
     "account": "Hesab menyusu",
     "readingLists": "Oxu siyahıları",
-    "readingStatistics": "Oxu statistikası"
+    "readingStatistics": "Oxu statistikası",
+    "collections": "Kolleksiyalar"
   },
   "layout": {
     "manager": "Redaktor masası",
@@ -255,7 +257,11 @@
     "book_page_invalid": "Kitabda belə səhifə yoxdur.",
     "note_not_found": "Qeyd tapılmadı.",
     "note_too_many": "Bir kitaba ən çox 500 qeyd yazmaq olar.",
-    "readingStats_range": "1 ilə 1000 arasında tam ədəd yaz."
+    "readingStats_range": "1 ilə 1000 arasında tam ədəd yaz.",
+    "file_pdf_duplicate": "Bu PDF artıq saytdadır və ya yoxlanılır. Kitabı axtarışda tapa bilərsən.",
+    "collection_not_found": "Kolleksiya tapılmadı.",
+    "collection_too_many": "Ən çox 100 kolleksiya yaratmaq olar.",
+    "collection_full": "Bir kolleksiyada ən çox 100 kitab ola bilər."
   },
   "image": {
     "hint": "JPG, PNG və ya WebP, maksimum 5 MB",
@@ -312,7 +318,9 @@
     "report": "Şikayət et",
     "backToBook": "Kitabın səhifəsinə qayıt",
     "continue": "Davam et",
-    "readAgain": "Yenidən oxu"
+    "readAgain": "Yenidən oxu",
+    "similar": "Oxşar kitablar",
+    "collect": "Kolleksiyaya əlavə et"
   },
   "authors": {
     "title": "Müəlliflər",
@@ -646,5 +654,56 @@
     "byMonth": "Aylar üzrə",
     "byMonthHint": "Kitab bitirildiyi ayda bütün səhifələri ilə sayılır.",
     "byCategory": "Kateqoriyalar üzrə"
+  },
+  "forYou": {
+    "title": "Sənin üçün",
+    "change": "Maraqları dəyiş",
+    "choose": "Maraqlarını seç",
+    "invitation": "Hansı kitabları sevdiyini de, bu rəfə sənə uyğun olanları düzək."
+  },
+  "interests": {
+    "title": "Maraqlarım",
+    "lead": "Ana səhifədəki “Sənin üçün” rəfi seçdiyin kateqoriyalara və bəyəndiyin kitablara görə düzülür.",
+    "saved": "Maraqların yadda saxlanıldı"
+  },
+  "collections": {
+    "lead": "Oxucuların bir mövzu ətrafında topladığı kitablar.",
+    "shared": "Paylaşılanlar",
+    "mine": "Mənim kolleksiyalarım",
+    "all": "Bütün kolleksiyalar",
+    "search": "Kolleksiya axtar",
+    "new": "Yeni kolleksiya",
+    "edit": "Kolleksiyanı redaktə et",
+    "name": "Ad",
+    "description": "Təsvir",
+    "makePublic": "Hamı görə bilsin",
+    "publicHint": "Paylaşılan kolleksiya adınla birlikdə saytda görünür. Seçməsən, onu yalnız sən görürsən.",
+    "create": "Yarat",
+    "createAndAdd": "Yarat və əlavə et",
+    "createdWithBook": "Kitab “{{name}}” kolleksiyasına əlavə olundu",
+    "saved": "Kolleksiya yadda saxlanıldı",
+    "collect": "Kolleksiyaya əlavə et",
+    "public": "Hamı görür",
+    "private": "Yalnız mən görürəm",
+    "by": "Toplayan: {{name}}",
+    "updated": "son dəyişiklik {{date}}",
+    "copyLink": "Linki kopyala",
+    "linkCopied": "Link kopyalandı",
+    "linkNotCopied": "Link kopyalanmadı. Ünvanı brauzerin yuxarısından götür.",
+    "arrange": "Sıranı dəyiş",
+    "moveUp": "“{{name}}” kitabını yuxarı apar",
+    "moveDown": "“{{name}}” kitabını aşağı apar",
+    "takeOut": "“{{name}}” kitabını kolleksiyadan çıxar",
+    "deleteTitle": "Kolleksiyanı sil",
+    "deleteText": "“{{name}}” həmişəlik silinəcək. Kitablar saytda qalır.",
+    "deleted": "“{{name}}” silindi",
+    "noneShared": "Hələ heç kim kolleksiya paylaşmayıb",
+    "noneMine": "Hələ kolleksiyan yoxdur",
+    "noneText": "Yeni kolleksiya yarat və ona kitabların səhifəsindən kitab əlavə et.",
+    "emptyTitle": "Rəf hələ boşdur",
+    "emptyMine": "Kitabın səhifəsində “Kolleksiyaya əlavə et” düyməsinə bas.",
+    "emptyText": "Bu kolleksiyada hazırda kitab yoxdur.",
+    "notFoundTitle": "Kolleksiya tapılmadı",
+    "notFoundText": "Kolleksiya silinib, bağlanıb və ya ünvan səhvdir."
   }
 }

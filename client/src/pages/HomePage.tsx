@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { BookShelf, BookShelfSkeleton } from '../components/BookShelf'
 import { ContinueReading } from '../components/ContinueReading'
+import { ForYou } from '../components/ForYou'
 import { ErrorState } from '../components/states'
 import { Shelf } from '../components/Shelf'
 import { Button } from '../components/ui'
@@ -32,6 +33,7 @@ export function HomePage() {
         <CategoryShelf />
       </section>
       {user && <ContinueReading />}
+      {user && <ForYou />}
       <BookSection title={t('home.newest')} sort="Newest" />
       <BookSection title={t('home.popular')} sort="Downloads" />
     </>
@@ -95,7 +97,7 @@ function BookSection({ title, sort }: { title: string; sort: 'Newest' | 'Downloa
   if (books.data?.items.length === 0) return null
 
   return (
-    <section className="shelf-section">
+    <section className="shelf-section short-shelf">
       <div className="section-head">
         <h2>{title}</h2>
         <Link to={sort === 'Newest' ? '/books' : `/books?sort=${sort}`} aria-label={`${title}: ${t('home.seeAll')}`}>{t('home.seeAll')}</Link>
