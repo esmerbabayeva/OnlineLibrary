@@ -30,6 +30,8 @@ public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options, Tim
     public DbSet<ReadingGoal> ReadingGoals => Set<ReadingGoal>();
 
     public DbSet<UserInterest> UserInterests => Set<UserInterest>();
+    public DbSet<Collection> Collections => Set<Collection>();
+    public DbSet<CollectionBook> CollectionBooks => Set<CollectionBook>();
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {

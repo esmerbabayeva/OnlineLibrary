@@ -19,6 +19,9 @@ public abstract class ApiController : ControllerBase
 
     protected Guid CurrentUserId => Guid.Parse(User.FindFirst(LiberClaims.UserId)!.Value);
 
+    /// <summary>For pages that guests can open too.</summary>
+    protected Guid? OptionalUserId => User.FindFirst(LiberClaims.UserId) is { } claim ? Guid.Parse(claim.Value) : null;
+
     protected bool IsStaff => User.IsInRole(Roles.Manager) || User.IsInRole(Roles.Admin);
 
     protected ActionResult<T> ToResponse<T>(Result<T> result) => result.IsSuccess ? Ok(result.Value) : result.Error!.ToProblem();

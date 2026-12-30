@@ -46,6 +46,30 @@ internal sealed class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
     }
 }
 
+internal sealed class CollectionConfiguration : BaseEntityConfiguration<Collection>
+{
+    public override void Configure(EntityTypeBuilder<Collection> builder)
+    {
+        base.Configure(builder);
+        builder.Property(c => c.Slug).HasMaxLength(120).IsUnicode(false);
+        builder.Property(c => c.Title).HasMaxLength(100);
+        builder.Property(c => c.SearchTitle).HasMaxLength(200);
+        builder.Property(c => c.Description).HasMaxLength(1000);
+        builder.HasOne(c => c.Owner).WithMany().HasForeignKey(c => c.OwnerId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(c => c.Slug).IsUnique();
+    }
+}
+
+internal sealed class CollectionBookConfiguration : IEntityTypeConfiguration<CollectionBook>
+{
+    public void Configure(EntityTypeBuilder<CollectionBook> builder)
+    {
+        builder.HasKey(l => new { l.CollectionId, l.BookId });
+        builder.HasOne<Collection>().WithMany(c => c.Books).HasForeignKey(l => l.CollectionId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(l => l.Book).WithMany().HasForeignKey(l => l.BookId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class UserInterestConfiguration : IEntityTypeConfiguration<UserInterest>
 {
     public void Configure(EntityTypeBuilder<UserInterest> builder)

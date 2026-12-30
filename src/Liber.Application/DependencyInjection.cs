@@ -3,6 +3,7 @@ using Liber.Application.Auth;
 using Liber.Application.Authors;
 using Liber.Application.Books;
 using Liber.Application.Categories;
+using Liber.Application.Collections;
 using Liber.Application.Favorites;
 using Liber.Application.Files;
 using Liber.Application.Images;
@@ -43,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IReadingService, ReadingService>();
         services.AddScoped<IMarkService, MarkService>();
         services.AddScoped<IRecommendationService, RecommendationService>();
+        services.AddScoped<ICollectionService, CollectionService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         return services;

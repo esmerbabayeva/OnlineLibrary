@@ -49,6 +49,13 @@ public static class Errors
         public static readonly Error TooMany = new("note.too_many", ErrorType.Conflict);
     }
 
+    public static class Collections
+    {
+        public static readonly Error NotFound = new("collection.not_found", ErrorType.NotFound);
+        public static readonly Error TooMany = new("collection.too_many", ErrorType.Conflict);
+        public static readonly Error Full = new("collection.full", ErrorType.Conflict);
+    }
+
     public static class Reports
     {
         public static readonly Error NotFound = new("report.not_found", ErrorType.NotFound);
