@@ -15,6 +15,8 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
     private const string Uploads = "/api/v1/me/uploads";
     private const string Manage = "/api/v1/manage";
 
+    private static byte[] NewPdf(int pages = 1) => TestPdf.Create(pages, note: Guid.NewGuid().ToString("N"));
+
     private static string Unique(string text) => $"{text} {Guid.NewGuid().ToString("N")[..8]}";
 
     private Task<TestUser> StaffAsync() => api.LoginAsync(LiberApiFactory.AdminEmail);
@@ -146,7 +148,7 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
         var name = Unique("Əlisa Nicat");
         var form = await NewFormAsync(staff) with { Authors = [(null, name)] };
         var first = await UploadAsync(uploader, form);
-        var second = await UploadAsync(uploader, form with { Authors = [(null, name.ToUpperInvariant())] });
+        var second = await UploadAsync(uploader, form with { Authors = [(null, name.ToUpperInvariant())], Pdf = NewPdf() });
         Assert.Equal(0, await AuthorCountAsync(name));
 
         var review = await ReviewAsync(staff, first);
@@ -185,12 +187,50 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
         Assert.Equal(0, authors.GetProperty("totalCount").GetInt32());
     }
 
+    [Fact]
+    public async Task Same_pdf_is_accepted_only_once()
+    {
+        var (first, second, staff) = (await api.RegisterAsync(), await api.RegisterAsync(), await StaffAsync());
+        var form = await NewFormAsync(staff);
+        var copy = form with { Title = Unique("Başqa ad") };
+        var original = await UploadAsync(first, form);
+        var stored = api.CountStoredFiles(StorageFolders.Books);
+
+        await HttpAssert.ProblemAsync(await second.Client.PostAsync(Uploads, copy.ToContent()), 409, "file.pdf_duplicate");
+        await HttpAssert.ProblemAsync(await first.Client.PostAsync(Uploads, copy.ToContent()), 409, "file.pdf_duplicate");
+        Assert.Equal(stored, api.CountStoredFiles(StorageFolders.Books));
+
+        await RejectAsync(staff, original);
+        var accepted = await UploadAsync(second, copy);
+        var version = (await first.Client.GetFromJsonAsync<JsonElement>($"{Uploads}/{original}")).GetProperty("rowVersion").GetString();
+        var unchanged = form with { Pdf = null, Cover = null, RowVersion = version };
+        await HttpAssert.ProblemAsync(await first.Client.PutAsync($"{Uploads}/{original}", unchanged.ToContent()), 409, "file.pdf_duplicate");
+        Assert.True(api.HasStoredFile(StorageFolders.Books, await PdfKeyAsync(original)));
+
+        Assert.Equal(HttpStatusCode.NoContent, (await second.Client.DeleteAsync($"{Uploads}/{accepted}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await first.Client.PutAsync($"{Uploads}/{original}", unchanged.ToContent())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Waiting_book_keeps_its_own_pdf_and_a_hidden_one_still_counts()
+    {
+        var (uploader, staff) = (await api.RegisterAsync(), await StaffAsync());
+        var form = await NewFormAsync(staff);
+        var id = await UploadAsync(uploader, form);
+        var version = (await ReviewAsync(staff, id)).GetProperty("rowVersion").GetString();
+        Assert.Equal(HttpStatusCode.NoContent, (await uploader.Client.PutAsync($"{Uploads}/{id}", (form with { RowVersion = version }).ToContent())).StatusCode);
+
+        await ApproveAsync(staff, id, await ReviewAsync(staff, id));
+        Assert.Equal(HttpStatusCode.NoContent, (await staff.Client.PostAsJsonAsync($"{Manage}/books/{id}/hide", new { reason = "Şikayət" })).StatusCode);
+        await HttpAssert.ProblemAsync(await uploader.Client.PostAsync(Uploads, form.ToContent()), 409, "file.pdf_duplicate");
+    }
+
     private static readonly byte[] Png = Convert.FromBase64String(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
 
     private sealed record BookForm(string Title, Guid CategoryId, (Guid? Id, string? Name)[] Authors)
     {
-        public byte[]? Pdf { get; init; } = TestPdf.Create();
+        public byte[]? Pdf { get; init; } = NewPdf();
         public byte[]? Cover { get; init; } = Png;
         public bool RightsConfirmed { get; init; } = true;
         public string? RowVersion { get; init; }
@@ -239,6 +279,13 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
     }
 
     private static Task<JsonElement> ReviewAsync(TestUser staff, Guid id) => staff.Client.GetFromJsonAsync<JsonElement>($"{Manage}/books/{id}");
+
+    private static async Task RejectAsync(TestUser staff, Guid id)
+    {
+        var rowVersion = (await ReviewAsync(staff, id)).GetProperty("rowVersion").GetString();
+        var response = await staff.Client.PostAsJsonAsync($"{Manage}/books/{id}/reject", new { reason = "Səbəb", rowVersion });
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
 
     private static Task<HttpResponseMessage> ApproveAsync(TestUser staff, Guid id, JsonElement reviewed) =>
         staff.Client.PostAsJsonAsync($"{Manage}/books/{id}/approve", new { rowVersion = reviewed.GetProperty("rowVersion").GetString() });

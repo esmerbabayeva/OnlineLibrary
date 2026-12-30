@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Liber.Domain.Catalog;
 using Liber.Domain.Common;
 using Liber.Infrastructure.Persistence;
@@ -24,11 +25,11 @@ internal static class TestBooks
         var author = db.Authors.Add(new Author($"a-{mark}", new AuthorInfo($"Müəllif {mark}", null, null, null, Unknown, Unknown), true)).Entity;
         await db.SaveChangesAsync();
 
-        var pdf = TestPdf.Create(pages: 2);
+        var pdf = TestPdf.Create(pages: 2, note: mark);
         var key = await storage.SaveAsync(StorageFolders.Books, ".pdf", new MemoryStream(pdf), CancellationToken.None);
         var admin = await db.Users.Where(u => u.Email == LiberApiFactory.AdminEmail).Select(u => u.Id).SingleAsync();
         var book = new Book($"b-{mark}", new BookInfo($"{title} {mark}", "Təsvir", category.Id, "az", 1990, [author.Id]),
-            new PdfFile(key, pdf.Length, new string('0', 64), 2), "x.webp", admin, DateTime.UtcNow);
+            new PdfFile(key, pdf.Length, Convert.ToHexStringLower(SHA256.HashData(pdf)), 2), "x.webp", admin, DateTime.UtcNow);
         book.Approve(admin, DateTime.UtcNow);
         db.Books.Add(book);
         await db.SaveChangesAsync();

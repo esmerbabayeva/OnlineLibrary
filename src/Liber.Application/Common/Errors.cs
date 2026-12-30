@@ -78,6 +78,7 @@ public static class Errors
         public static readonly Error PdfInvalid = new("file.pdf_invalid", ErrorType.Validation);
         public static readonly Error PdfDamaged = new("file.pdf_damaged", ErrorType.Validation);
         public static readonly Error PdfEncrypted = new("file.pdf_encrypted", ErrorType.Validation);
+        public static readonly Error PdfDuplicate = new("file.pdf_duplicate", ErrorType.Conflict);
         public static readonly Error NotFound = new("file.not_found", ErrorType.NotFound);
     }
 }

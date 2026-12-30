@@ -215,6 +215,10 @@ namespace Liber.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("LanguageCode");
 
+                    b.HasIndex("PdfSha256")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0 AND [Status] <> 3");
+
                     b.HasIndex("PublishedYear");
 
                     b.HasIndex("SearchTitle");

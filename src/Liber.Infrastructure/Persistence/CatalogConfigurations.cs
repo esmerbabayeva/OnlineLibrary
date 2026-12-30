@@ -71,6 +71,7 @@ internal sealed class BookConfiguration : BaseEntityConfiguration<Book>
         builder.Navigation(b => b.Stats).IsRequired();
 
         builder.HasIndex(b => b.Slug).IsUnique().HasFilter(NotDeleted);
+        builder.HasIndex(b => b.PdfSha256).IsUnique().HasFilter($"{NotDeleted} AND [Status] <> {(byte)BookStatus.Rejected}");
         builder.HasIndex(b => new { b.Status, b.IsHidden, b.ApprovedUtc });
         builder.HasIndex(b => b.SearchTitle);
         builder.HasIndex(b => b.LanguageCode);

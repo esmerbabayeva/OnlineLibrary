@@ -50,6 +50,7 @@ public sealed class UploadService(
         using var saved = new SavedFiles();
         var files = await SaveFilesAsync(pdf, cover, saved, ct);
         if (!files.IsSuccess) return files.Error!;
+        if (await books.IsPdfTakenAsync(files.Value.Pdf!.Sha256, null, ct)) return Errors.Files.PdfDuplicate;
 
         var slug = Slug.Create(request.Title, "kitab");
         var book = new Book(
@@ -79,6 +80,8 @@ public sealed class UploadService(
         using var saved = new SavedFiles();
         var files = await SaveFilesAsync(pdf, cover, saved, ct);
         if (!files.IsSuccess) return files.Error!;
+        // While this book was rejected, someone else may have sent the same file.
+        if (await books.IsPdfTakenAsync(files.Value.Pdf?.Sha256 ?? book.PdfSha256, id, ct)) return Errors.Files.PdfDuplicate;
 
         var (oldPdf, oldCover) = (book.PdfKey, book.CoverKey);
         book.Update(request.ToInfo(authorIds.Value));

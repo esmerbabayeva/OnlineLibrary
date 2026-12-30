@@ -36,7 +36,7 @@ public sealed class UploadsController(IUploadService service) : ApiController
     [MaxRequestSize(BookRequestLimit)]
     [EnableRateLimiting(RateLimits.Uploads)]
     [EndpointSummary("Kitab yüklə")]
-    [EndpointDescription(FormHelp + "Kitab təsdiqə qədər yalnız yükləyənə, menecerə və adminə görünür.")]
+    [EndpointDescription(FormHelp + "Kitab təsdiqə qədər yalnız yükləyənə, menecerə və adminə görünür. Saytda olan və ya yoxlanılan PDF ikinci dəfə qəbul edilmir, 409 qaytarılır.")]
     [ProducesResponseType<Guid>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge)]
