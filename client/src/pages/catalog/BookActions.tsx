@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { BookOpenText, Download, Flag, Heart, ListPlus } from 'lucide-react'
+import { BookOpenText, Download, Flag, Heart, Library, ListPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
@@ -9,6 +9,7 @@ import { ShelfSelect } from '../../components/ShelfSelect'
 import { Button } from '../../components/ui'
 import type { BookDetails } from '../../lib/catalog'
 import { useBookDownload, useFavoriteToggle, useReaderBook, useSignedIn } from '../../lib/reader'
+import { CollectDialog } from './CollectDialog'
 import { ReportDialog } from './ReportDialog'
 
 export function BookActions({ book }: { book: BookDetails }) {
@@ -20,7 +21,7 @@ export function BookActions({ book }: { book: BookDetails }) {
   const mine = useReaderBook(book.id).data
   const isFavorite = mine?.isFavorite ?? false
   const { shelf = null, lastPage = null } = mine?.reading ?? {}
-  const [isReporting, setIsReporting] = useState(false)
+  const [open, setOpen] = useState<'collect' | 'report' | null>(null)
 
   return (
     <div className="actions book-actions">
@@ -38,9 +39,11 @@ export function BookActions({ book }: { book: BookDetails }) {
       </button>
       {user ? <ShelfSelect book={book} shelf={shelf} />
         : <Button variant="secondary" onClick={signedIn(() => {})}><ListPlus size={18} aria-hidden />{t('reading.add')}</Button>}
-      <Button variant="quiet" onClick={signedIn(() => setIsReporting(true))}><Flag size={18} aria-hidden />{t('book.report')}</Button>
+      <Button variant="quiet" onClick={signedIn(() => setOpen('collect'))}><Library size={18} aria-hidden />{t('book.collect')}</Button>
+      <Button variant="quiet" onClick={signedIn(() => setOpen('report'))}><Flag size={18} aria-hidden />{t('book.report')}</Button>
       {shelf === 'Reading' && lastPage && <ReadingProgress page={lastPage} total={book.pageCount} />}
-      {isReporting && <ReportDialog book={book} onClose={() => setIsReporting(false)} />}
+      {open === 'collect' && <CollectDialog book={book} onClose={() => setOpen(null)} />}
+      {open === 'report' && <ReportDialog book={book} onClose={() => setOpen(null)} />}
     </div>
   )
 }

@@ -82,6 +82,8 @@ export const router = createBrowserRouter([
           lazyPage('categories', async () => (await import('./pages/catalog/CategoriesPage')).CategoriesPage),
           lazyPage('authors', async () => (await import('./pages/catalog/AuthorsPage')).AuthorsPage),
           lazyPage('authors/:slug', async () => (await import('./pages/catalog/AuthorPage')).AuthorPage),
+          lazyPage('collections', async () => (await import('./pages/collections/CollectionsPage')).CollectionsPage),
+          lazyPage('collections/:slug', async () => (await import('./pages/collections/CollectionPage')).CollectionPage),
           {
             element: <RequireAuth />,
             children: [
