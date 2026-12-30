@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1–6A təsdiqlənib. Mərhələ 6B hazırdır, yoxlama gözləyir.
+**Status:** Mərhələ 1–6B təsdiqlənib. Mərhələ 6C hazırdır, yoxlama gözləyir.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
@@ -137,9 +137,9 @@ Tarix üç sahəyə bölünüb, çünki klassiklərin çoxunun yalnız ili məlu
 | ReadingGoal | `UserId`+`Year`, `TargetBooks` | İllik hədəf |
 | UserInterest | `UserId`+`CategoryId` | Oxucunun seçdiyi maraqlar |
 | Collection, CollectionBook | `OwnerId`, `Title`, `SearchTitle`, `Description?`, `Slug`, `IsPublic`; `CollectionId`+`BookId`, `SortOrder` | Kolleksiyalar. Bir oxucuda ən çoxu 100 kolleksiya, birində ən çoxu 100 kitab |
-| AuthorFollow | `UserId`+`AuthorId` | Müəllifi izləmə |
-| Notification | `UserId`, `Type`, `DataJson`, `ReadUtc?`, `CreatedUtc` | Bildirişlər; mətn frontend-də tərcümə olunur |
-| BookRequest | `RequesterId`, `Title`, `AuthorName?`, `Note?`, `Status` (Open, Fulfilled, Declined), `FulfilledBookId?` | Kitab sorğusu |
+| AuthorFollow | `UserId`+`AuthorId`, `CreatedUtc` | Müəllifi izləmə |
+| Notification | `UserId`, `Type` (BookApproved, BookRejected, NewBook, RequestFulfilled, RequestDeclined), `Title`, `BookSlug?`, `BookId?`, `AuthorName?`, `Reason?`, `ReadUtc?`, `CreatedUtc` | Bildirişlər; mətn frontend-də tərcümə olunur |
+| BookRequest | `RequesterId`, `Title`, `AuthorName?`, `SearchKey`, `Note?`, `Status` (Open, Fulfilled, Declined), `BookId?`, `Reason?`, `AnsweredById?`, `AnsweredUtc?` | Kitab sorğusu; bir oxucuda eyni anda ən çoxu 20 açıq sorğu |
 
 Oxşar kitablar üçün cədvəl lazım deyil: eyni müəllif, kateqoriya və dilə görə sorğu ilə hesablanır.
 
@@ -151,7 +151,7 @@ Oxşar kitablar üçün cədvəl lazım deyil: eyni müəllif, kateqoriya və di
 - `Review`: silinməmiş yazılar arasında (`BookId`, `UserId`) unikal.
 - `Report`: eyni istifadəçinin eyni kitaba eyni növdə yalnız bir açıq şikayəti ola bilər.
 - Kitabı olan kateqoriya və müəllif silinə bilməz.
-- `Book`, `Author`, `Category`, `Review` bazadan fiziki silinmir, `IsDeleted` olur. Kolleksiya isə həmişəlik silinir, kitablarına toxunulmur.
+- `Book`, `Author`, `Category`, `Review` bazadan fiziki silinmir, `IsDeleted` olur. Kolleksiya isə həmişəlik silinir, kitablarına toxunulmur. Geri götürülən açıq sorğu da həmişəlik silinir.
 
 ---
 
@@ -194,6 +194,14 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 
 **Kolleksiyalar:** yeni kolleksiya bağlıdır, onu yalnız sahibi görür, başqasına 404 qaytarılır. Ümumi siyahıda yalnız açıq və içində kitab olanlar görünür. Sonradan gizlədilən kitab kolleksiyada da görünmür.
 
+**Müəllifi izləmə:** izlənilən müəllifin kitabı təsdiqlənəndə izləyicilərə bir dəfə bildiriş gedir. Kitabı yükləyən özü də izləyirsə, yalnız öz təsdiq bildirişini alır.
+
+**Bildirişlər:** kitab və ya sorğu haqqında qərarla bir tranzaksiyada yazılır, bloklanmış hesaba göndərilmir. Oxunmamışların sayı dəqiqədə bir yenilənir.
+
+**Email:** yalnız oxucunun öz kitabına və ya sorğusuna gələn cavab üçün, onun seçdiyi dildə göndərilir. Yeni kitab xəbəri emailə getmir. SMTP qurulmayıbsa, məktub `src/Liber.Api/App_Data/emails` qovluğuna fayl kimi yazılır.
+
+**Kitab sorğuları:** eyni kitabı (ad və müəllif sadələşdirilmiş yazılışda müqayisə olunur) açıq sorğu varkən ikinci dəfə istəmək olmur. Açıq sorğular daxil olmuş hamıya görünür, kimin istədiyini yalnız Menecer və Admin görür. Sorğuya yalnız saytda görünən kitabla və ya səbəb yazıb rədd etməklə, bir dəfə cavab verilir.
+
 **Populyar kitablar:** endirmə sayına, bərabər olduqda reytinqə görə.
 
 **Hesab:** bloklama, rol və şifrə dəyişikliyi bütün refresh token-ləri ləğv edir; köhnə access token də ən geci 1 dəqiqəyə keçərsiz olur. Son Admin nə bloklana, nə də rolunu itirə bilər.
@@ -207,10 +215,10 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 | Kitab, müəllif, rəylərə baxış, axtarış | ✅ | ✅ | ✅ | ✅ |
 | Açıq kolleksiyalara baxış | ✅ | ✅ | ✅ | ✅ |
 | Onlayn oxuma, endirmə | – | ✅ | ✅ | ✅ |
-| Sevimlilər, rəy, şikayət, kitab yükləmə, maraqlar, öz kolleksiyaları | – | ✅ | ✅ | ✅ |
+| Sevimlilər, rəy, şikayət, kitab yükləmə, maraqlar, öz kolleksiyaları, müəllifi izləmə, bildirişlər, kitab sorğusu | – | ✅ | ✅ | ✅ |
 | Kitabı təsdiq, rədd və gizlətmə | – | – | ✅ | ✅ |
 | Kitab, müəllif və kateqoriya idarəsi | – | – | ✅ | ✅ |
-| Rəy gizlətmə, şikayətlərin həlli | – | – | ✅ | ✅ |
+| Rəy gizlətmə, şikayətlərin həlli, kitab sorğularına cavab | – | – | ✅ | ✅ |
 | İstifadəçilər, bloklama, rol təyini | – | – | – | ✅ |
 | Ümumi statistika | – | – | – | ✅ |
 
@@ -223,13 +231,13 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 | Interfeys | Ünvanlar |
 | :--- | :--- |
 | Ümumi | `/`, `/books`, `/books/:slug`, `/authors`, `/authors/:slug`, `/categories`, `/categories/:slug`, `/collections`, `/collections/:slug`, `/login`, `/register`, `/forgot-password`, `/reset-password`, 403, 404 |
-| İstifadəçi | `/books/:slug/read`, `/reading`, `/reading/statistics`, `/favorites`, `/upload`, `/my-uploads`, `/my-uploads/:id`, `/profile` |
-| Menecer | `/manager`, `/manager/pending`, `/manager/pending/:id`, `/manager/books`, `/manager/authors`, `/manager/categories`, `/manager/reviews`, `/manager/reports` |
+| İstifadəçi | `/books/:slug/read`, `/reading`, `/reading/statistics`, `/favorites`, `/upload`, `/my-uploads`, `/my-uploads/:id`, `/requests`, `/notifications`, `/profile` |
+| Menecer | `/manager`, `/manager/pending`, `/manager/pending/:id`, `/manager/books`, `/manager/authors`, `/manager/categories`, `/manager/reviews`, `/manager/reports`, `/manager/requests` |
 | Admin | `/admin` (statistika), menecerin bütün bölmələri `/admin/...` altında, `/admin/users` |
 
 Hər interfeysin öz layout-u və sidebar-ı var. Menecer və Admin eyni işi görən səhifələrdə ortaq komponentlərdən istifadə edir, kod təkrarlanmır.
 
-**Sidebar:** bağlı halda yalnız ikonlar qalır, vəziyyəti yadda saxlanır, mobildə gizlənir və düymə ilə açılır. İstifadəçi menyusu: Ana səhifə, Kitablar, Kateqoriyalar (alt menyu), Müəlliflər, Kolleksiyalar, Oxu siyahıları, Oxu statistikası, Sevimlilər, Kitab yüklə, Yüklədiklərim, Profil. Menecerin əsas səhifəsində (`/manager`) gözləyən kitabların və açıq şikayətlərin sayı görünür.
+**Sidebar:** bağlı halda yalnız ikonlar qalır, vəziyyəti yadda saxlanır, mobildə gizlənir və düymə ilə açılır. İstifadəçi menyusu: Ana səhifə, Kitablar, Kateqoriyalar (alt menyu), Müəlliflər, Kolleksiyalar, Oxu siyahıları, Oxu statistikası, Sevimlilər, Kitab yüklə, Yüklədiklərim, Kitab sorğuları, Profil. Bildirişlər hər üç interfeysdə yuxarıdakı zəng düyməsindən açılır. Menecerin əsas səhifəsində (`/manager`) gözləyən kitabların, açıq şikayətlərin və açıq sorğuların sayı görünür.
 
 **Dizayn**
 
