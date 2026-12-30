@@ -293,7 +293,7 @@ public class CatalogTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
         var info = new BookInfo(title, "Təsvir", categoryId, language, year, authors);
         return AddAsync(db =>
         {
-            var book = new Book(Domain.Common.Slug.Create(Unique(title), "x"), info, new PdfFile("x.pdf", 10, new string('0', 64), 1),
+            var book = new Book(Domain.Common.Slug.Create(Unique(title), "x"), info, new PdfFile("x.pdf", 10, TestBooks.NewHash(), 1),
                 "x.webp", db.Users.Select(u => u.Id).First(), DateTime.UtcNow);
             if (isApproved) book.Approve(book.UploadedById, DateTime.UtcNow.AddDays(-approvedDaysAgo));
             var entry = db.Books.Add(book);

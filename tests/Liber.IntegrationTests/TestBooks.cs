@@ -13,6 +13,9 @@ internal static class TestBooks
 {
     private static readonly PartialDate Unknown = new(null, null, null);
 
+    /// <summary>For books without a real file: two books cannot share one PDF.</summary>
+    public static string NewHash() => $"{Guid.NewGuid():N}{Guid.NewGuid():N}";
+
     /// <summary>Adds an approved book with a real PDF behind it, by default with an author and a category of its own.</summary>
     public static async Task<Book> AddPublishedBookAsync(
         this LiberApiFactory api, string title = "Sınaq kitabı", Guid? categoryId = null, Guid? authorId = null, string language = "az")
