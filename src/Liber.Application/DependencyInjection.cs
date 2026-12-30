@@ -8,6 +8,7 @@ using Liber.Application.Files;
 using Liber.Application.Images;
 using Liber.Application.Profile;
 using Liber.Application.Reading;
+using Liber.Application.Recommendations;
 using Liber.Application.Reports;
 using Liber.Application.Reviews;
 using Liber.Application.Statistics;
@@ -41,6 +42,7 @@ public static class DependencyInjection
         services.AddScoped<IFavoriteService, FavoriteService>();
         services.AddScoped<IReadingService, ReadingService>();
         services.AddScoped<IMarkService, MarkService>();
+        services.AddScoped<IRecommendationService, RecommendationService>();
         services.AddScoped<IReportService, ReportService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         return services;

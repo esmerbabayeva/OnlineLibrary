@@ -32,6 +32,9 @@ public sealed class Result<T> : Result
 
     public T Value => IsSuccess ? _value! : throw new InvalidOperationException($"No value: {Error!.Code}");
 
+    /// <summary>For interface types, which have no implicit conversion.</summary>
+    public static Result<T> Of(T value) => new(value);
+
     public static implicit operator Result<T>(T value) => new(value);
     public static implicit operator Result<T>(Error error) => new(error);
 }

@@ -29,6 +29,8 @@ public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options, Tim
     public DbSet<BookNote> BookNotes => Set<BookNote>();
     public DbSet<ReadingGoal> ReadingGoals => Set<ReadingGoal>();
 
+    public DbSet<UserInterest> UserInterests => Set<UserInterest>();
+
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         var now = clock.GetUtcNow().UtcDateTime;

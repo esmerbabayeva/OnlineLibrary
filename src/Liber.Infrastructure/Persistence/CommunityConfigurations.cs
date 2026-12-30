@@ -46,6 +46,16 @@ internal sealed class FavoriteConfiguration : IEntityTypeConfiguration<Favorite>
     }
 }
 
+internal sealed class UserInterestConfiguration : IEntityTypeConfiguration<UserInterest>
+{
+    public void Configure(EntityTypeBuilder<UserInterest> builder)
+    {
+        builder.HasKey(i => new { i.UserId, i.CategoryId });
+        builder.HasOne<AppUser>().WithMany().HasForeignKey(i => i.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Category>().WithMany().HasForeignKey(i => i.CategoryId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class BookDownloadConfiguration : IEntityTypeConfiguration<BookDownload>
 {
     public void Configure(EntityTypeBuilder<BookDownload> builder)

@@ -648,6 +648,21 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.ToTable("UserBooks");
                 });
 
+            modelBuilder.Entity("Liber.Domain.Community.UserInterest", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CategoryId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("UserId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("UserInterests");
+                });
+
             modelBuilder.Entity("Liber.Domain.Users.AppUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1089,6 +1104,21 @@ namespace Liber.Infrastructure.Persistence.Migrations
                     b.HasOne("Liber.Domain.Catalog.Book", null)
                         .WithMany()
                         .HasForeignKey("BookId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Liber.Domain.Users.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Liber.Domain.Community.UserInterest", b =>
+                {
+                    b.HasOne("Liber.Domain.Catalog.Category", null)
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

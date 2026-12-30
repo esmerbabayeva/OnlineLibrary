@@ -13,8 +13,9 @@ internal static class TestBooks
 {
     private static readonly PartialDate Unknown = new(null, null, null);
 
-    /// <summary>Adds an approved book with a real PDF behind it.</summary>
-    public static async Task<Book> AddPublishedBookAsync(this LiberApiFactory api, string title = "Sınaq kitabı")
+    /// <summary>Adds an approved book with a real PDF behind it, by default with an author and a category of its own.</summary>
+    public static async Task<Book> AddPublishedBookAsync(
+        this LiberApiFactory api, string title = "Sınaq kitabı", Guid? categoryId = null, Guid? authorId = null, string language = "az")
     {
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<LiberDbContext>();
@@ -28,7 +29,7 @@ internal static class TestBooks
         var pdf = TestPdf.Create(pages: 2, note: mark);
         var key = await storage.SaveAsync(StorageFolders.Books, ".pdf", new MemoryStream(pdf), CancellationToken.None);
         var admin = await db.Users.Where(u => u.Email == LiberApiFactory.AdminEmail).Select(u => u.Id).SingleAsync();
-        var book = new Book($"b-{mark}", new BookInfo($"{title} {mark}", "Təsvir", category.Id, "az", 1990, [author.Id]),
+        var book = new Book($"b-{mark}", new BookInfo($"{title} {mark}", "Təsvir", categoryId ?? category.Id, language, 1990, [authorId ?? author.Id]),
             new PdfFile(key, pdf.Length, Convert.ToHexStringLower(SHA256.HashData(pdf)), 2), "x.webp", admin, DateTime.UtcNow);
         book.Approve(admin, DateTime.UtcNow);
         db.Books.Add(book);

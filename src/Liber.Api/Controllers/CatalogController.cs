@@ -3,6 +3,7 @@ using Liber.Application.Authors;
 using Liber.Application.Books;
 using Liber.Application.Categories;
 using Liber.Application.Common;
+using Liber.Application.Recommendations;
 using Liber.Application.Reviews;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,7 +12,8 @@ namespace Liber.Api.Controllers;
 [Route(Prefix)]
 [Tags("Kataloq")]
 public sealed class CatalogController(
-    IBookCatalogService books, IAuthorService authors, ICategoryService categories, IReviewService reviews) : ApiController
+    IBookCatalogService books, IAuthorService authors, ICategoryService categories, IReviewService reviews,
+    IRecommendationService recommendations) : ApiController
 {
     [HttpGet("books")]
     [EndpointSummary("Kitab siyahısı")]
@@ -35,6 +37,14 @@ public sealed class CatalogController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResult<ReviewItem>>> SearchReviews(Guid id, [FromQuery] ReviewListQuery query, CancellationToken ct) =>
         await reviews.SearchPublicAsync(id, query, ct);
+
+    [HttpGet("books/{id:guid}/similar")]
+    [EndpointSummary("Oxşar kitablar")]
+    [EndpointDescription("Eyni müəllif, kateqoriya və dilə görə ən yaxın 6 kitab. Uyğunu yoxdursa, siyahı boş qaytarılır.")]
+    [ProducesResponseType<IReadOnlyList<BookListItem>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<BookListItem>>> GetSimilar(Guid id, CancellationToken ct) =>
+        ToResponse(await recommendations.GetSimilarAsync(id, ct));
 
     [HttpGet("book-filters")]
     [EndpointSummary("Filtr üçün mövcud dillər və illər")]
