@@ -87,3 +87,7 @@ npm run test:e2e --prefix client
 ```
 
 Testlər API-ni və saytı ayrıca portlarda (5310 və 5273) və ayrıca `LiberE2E` bazası ilə özü işə salır, sonda bazanı silir. İşləyən API-yə və `LiberDb` bazasına toxunmur.
+
+### GitHub Actions
+
+`main` budağına hər push-da və hər pull request-də [ci.yml](.github/workflows/ci.yml) üç işi paralel görür: backend build və testlər, frontend lint və build, brauzer testləri. Baza kimi SQL Server LocalDB istifadə olunur, heç bir sirr lazım deyil.
