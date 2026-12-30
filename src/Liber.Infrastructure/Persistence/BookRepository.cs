@@ -111,6 +111,9 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
 
     public Task<bool> IsPublicAsync(Guid id, CancellationToken ct) => PublicBooks.AnyAsync(b => b.Id == id, ct);
 
+    public Task<int?> GetPublicPageCountAsync(Guid id, CancellationToken ct) =>
+        PublicBooks.Where(b => b.Id == id).Select(b => (int?)b.PageCount).SingleOrDefaultAsync(ct);
+
     public Task<StoredPdf?> GetReadablePdfAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct)
     {
         var publicBooks = db.Books.Where(Book.IsPublic);

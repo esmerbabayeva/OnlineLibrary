@@ -34,12 +34,19 @@ public static class Errors
         public static readonly Error NotPublished = new("book.not_published", ErrorType.Conflict);
         public static readonly Error NotHidden = new("book.not_hidden", ErrorType.Conflict);
         public static readonly Error CoverRequired = new("book.cover_required", ErrorType.Validation);
+        public static readonly Error PageInvalid = new("book.page_invalid", ErrorType.Validation);
     }
 
     public static class Reviews
     {
         public static readonly Error NotFound = new("review.not_found", ErrorType.NotFound);
         public static readonly Error Hidden = new("review.hidden", ErrorType.Conflict);
+    }
+
+    public static class Notes
+    {
+        public static readonly Error NotFound = new("note.not_found", ErrorType.NotFound);
+        public static readonly Error TooMany = new("note.too_many", ErrorType.Conflict);
     }
 
     public static class Reports

@@ -24,7 +24,7 @@ public sealed class ReaderBooksController(IFavoriteService favorites, IReviewSer
 
     [HttpGet("books/{bookId:guid}")]
     [EndpointSummary("Bu kitabla bağlı seçimlərim")]
-    [EndpointDescription("Kitab sevimlilərdədirmi və mənim rəyim.")]
+    [EndpointDescription("Kitab sevimlilərdədirmi, mənim rəyim, oxu siyahım və qaldığım səhifə.")]
     [ProducesResponseType<ReaderBook>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ReaderBook>> Get(Guid bookId, CancellationToken ct) =>
         await favorites.GetReaderBookAsync(CurrentUserId, bookId, ct);
