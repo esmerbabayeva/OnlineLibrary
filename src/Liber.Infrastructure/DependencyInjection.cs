@@ -31,7 +31,8 @@ namespace Liber.Infrastructure;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddInfrastructure(
+        this IServiceCollection services, IConfiguration configuration, string programPath)
     {
         services.AddDbContext<LiberDbContext>((provider, options) => options.UseSqlServer(
                 provider.GetRequiredService<IConfiguration>().GetConnectionString("Default"))
@@ -79,7 +80,8 @@ public static class DependencyInjection
         services.AddSingleton<ITokenService, TokenService>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();
         services.AddSingleton<IImageProcessor, SkiaImageProcessor>();
-        services.AddSingleton<IPdfInspector, PdfPigInspector>();
+        services.AddSingleton<IPdfInspector>(provider =>
+            ActivatorUtilities.CreateInstance<IsolatedPdfInspector>(provider, programPath));
 
         if (string.IsNullOrWhiteSpace(configuration["Smtp:Host"])) services.AddSingleton<IEmailSender, FileEmailSender>();
         else services.AddSingleton<IEmailSender, SmtpEmailSender>();

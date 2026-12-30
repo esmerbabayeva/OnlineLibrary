@@ -16,7 +16,7 @@ public sealed record PdfInspection(int PageCount, PdfProblem? Problem = null);
 
 public interface IPdfInspector
 {
-    PdfInspection Inspect(Stream pdf);
+    Task<PdfInspection> InspectAsync(Stream pdf, CancellationToken ct);
 }
 
 public interface IPdfStore
@@ -39,7 +39,7 @@ public sealed class PdfStore(IFileStorage storage, IPdfInspector inspector) : IP
         if (!HasPdfName(file) || !await HasSignatureAsync(file.Content, ct)) return Errors.Files.PdfInvalid;
 
         file.Content.Position = 0;
-        var inspection = inspector.Inspect(file.Content);
+        var inspection = await inspector.InspectAsync(file.Content, ct);
         if (inspection.Problem is { } problem)
             return problem is PdfProblem.Encrypted ? Errors.Files.PdfEncrypted : Errors.Files.PdfDamaged;
 

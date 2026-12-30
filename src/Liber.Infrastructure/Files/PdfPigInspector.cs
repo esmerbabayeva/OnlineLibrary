@@ -7,7 +7,9 @@ namespace Liber.Infrastructure.Files;
 
 public sealed class PdfPigInspector(ILogger<PdfPigInspector> logger) : IPdfInspector
 {
-    public PdfInspection Inspect(Stream pdf)
+    public Task<PdfInspection> InspectAsync(Stream pdf, CancellationToken ct) => Task.FromResult(Inspect(pdf));
+
+    private PdfInspection Inspect(Stream pdf)
     {
         try
         {

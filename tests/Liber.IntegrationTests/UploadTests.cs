@@ -71,6 +71,18 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
     }
 
     [Fact]
+    public async Task Hostile_pdf_is_refused_and_the_site_keeps_working()
+    {
+        var (uploader, form) = (await api.RegisterAsync(), await NewFormAsync(await StaffAsync()));
+
+        foreach (var hostile in new[] { TestPdf.CreateDeep(levels: 20_000), TestPdf.CreateRing(folders: 1_001) })
+            await HttpAssert.ProblemAsync(
+                await uploader.Client.PostAsync(Uploads, (form with { Pdf = hostile }).ToContent()), 400, "file.pdf_damaged");
+
+        await UploadAsync(uploader, form);
+    }
+
+    [Fact]
     public async Task Form_errors_name_their_fields()
     {
         var (uploader, form) = (await api.RegisterAsync(), await NewFormAsync(await StaffAsync()));

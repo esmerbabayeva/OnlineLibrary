@@ -1,15 +1,23 @@
 using Liber.Api;
 using Liber.Application;
 using Liber.Infrastructure;
+using Liber.Infrastructure.Files;
 using Liber.Infrastructure.Persistence;
+using Microsoft.Extensions.Logging.Abstractions;
 using Scalar.AspNetCore;
 using Serilog;
+
+if (args is [IsolatedPdfInspector.Command])
+{
+    await IsolatedPdfInspector.AnswerAsync(new PdfPigInspector(NullLogger<PdfPigInspector>.Instance));
+    return;
+}
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSerilog((_, logger) => logger.ReadFrom.Configuration(builder.Configuration));
 builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddInfrastructure(builder.Configuration, typeof(Program).Assembly.Location);
 builder.Services.AddApi();
 
 var app = builder.Build();
