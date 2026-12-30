@@ -1,4 +1,5 @@
 using Liber.Application.Categories;
+using Liber.Application.Common;
 
 namespace Liber.Application.Statistics;
 
@@ -24,7 +25,7 @@ public interface IStatisticsRepository
     Task<LibraryTotals> GetTotalsAsync(CancellationToken ct);
 
     /// <summary>Counts since the first day of the given local month. Months without activity are left out.</summary>
-    Task<IReadOnlyList<MonthlyActivity>> GetMonthsAsync(DateOnly from, TimeSpan utcOffset, CancellationToken ct);
+    Task<IReadOnlyList<MonthlyActivity>> GetMonthsAsync(DateOnly from, CancellationToken ct);
     Task<IReadOnlyList<CategoryShare>> GetCategoriesAsync(CancellationToken ct);
     Task<IReadOnlyList<PopularBook>> GetPopularBooksAsync(int count, CancellationToken ct);
 }
@@ -41,18 +42,15 @@ public sealed class StatisticsService(IStatisticsRepository repository, TimeProv
 
     private const int PopularCount = 5;
 
-    /// <summary>Baku has no daylight saving time.</summary>
-    private static readonly TimeSpan BakuOffset = TimeSpan.FromHours(4);
-
     public Task<StaffSummary> GetSummaryAsync(CancellationToken ct) => repository.GetSummaryAsync(ct);
 
     public async Task<LibraryStatistics> GetAsync(CancellationToken ct)
     {
-        var today = clock.GetUtcNow().ToOffset(BakuOffset);
+        var today = clock.Today();
         var first = new DateOnly(today.Year, today.Month, 1).AddMonths(1 - MonthCount);
         return new LibraryStatistics(
             await repository.GetTotalsAsync(ct),
-            FillGaps(first, await repository.GetMonthsAsync(first, BakuOffset, ct)),
+            FillGaps(first, await repository.GetMonthsAsync(first, ct)),
             await repository.GetCategoriesAsync(ct),
             await repository.GetPopularBooksAsync(PopularCount, ct));
     }

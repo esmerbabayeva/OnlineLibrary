@@ -31,6 +31,8 @@ public class PermissionTests(LiberApiFactory api) : IClassFixture<LiberApiFactor
         var manager = await api.LoginAsync(user.Email);
         Assert.Equal("Manager", manager.Role);
         await HttpAssert.ProblemAsync(await manager.Client.GetAsync(Users), 403, "auth.forbidden");
+        await HttpAssert.ProblemAsync(await manager.Client.GetAsync("/api/v1/admin/statistics"), 403, "auth.forbidden");
+        Assert.Equal(HttpStatusCode.OK, (await manager.Client.GetAsync("/api/v1/manage/summary")).StatusCode);
     }
 
     [Fact]

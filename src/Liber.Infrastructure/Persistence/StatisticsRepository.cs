@@ -1,4 +1,5 @@
 using Liber.Application.Categories;
+using Liber.Application.Common;
 using Liber.Application.Statistics;
 using Liber.Domain.Catalog;
 using Liber.Domain.Community;
@@ -33,12 +34,12 @@ internal sealed class StatisticsRepository(LiberDbContext db) : IStatisticsRepos
             await db.Books.SumAsync(b => b.PdfSizeBytes, ct));
     }
 
-    public async Task<IReadOnlyList<MonthlyActivity>> GetMonthsAsync(DateOnly from, TimeSpan utcOffset, CancellationToken ct)
+    public async Task<IReadOnlyList<MonthlyActivity>> GetMonthsAsync(DateOnly from, CancellationToken ct)
     {
-        var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc) - utcOffset;
-        var users = await CountByMonthAsync(db.Users.Select(u => u.CreatedUtc), fromUtc, utcOffset, ct);
-        var books = await CountByMonthAsync(PublicBooks.Select(b => b.ApprovedUtc!.Value), fromUtc, utcOffset, ct);
-        var downloads = await CountByMonthAsync(db.BookDownloads.Select(d => d.FirstDownloadedUtc), fromUtc, utcOffset, ct);
+        var fromUtc = from.StartUtc();
+        var users = await CountByMonthAsync(db.Users.Select(u => u.CreatedUtc), fromUtc, ct);
+        var books = await CountByMonthAsync(PublicBooks.Select(b => b.ApprovedUtc!.Value), fromUtc, ct);
+        var downloads = await CountByMonthAsync(db.BookDownloads.Select(d => d.FirstDownloadedUtc), fromUtc, ct);
 
         return users.Keys.Union(books.Keys).Union(downloads.Keys)
             .Select(month => new MonthlyActivity(
@@ -62,9 +63,9 @@ internal sealed class StatisticsRepository(LiberDbContext db) : IStatisticsRepos
             .ToListAsync(ct);
 
     private static async Task<Dictionary<string, int>> CountByMonthAsync(
-        IQueryable<DateTime> moments, DateTime fromUtc, TimeSpan utcOffset, CancellationToken ct)
+        IQueryable<DateTime> moments, DateTime fromUtc, CancellationToken ct)
     {
-        var hours = utcOffset.TotalHours;
+        var hours = LibraryTime.Offset.TotalHours;
         var months = await moments.Where(moment => moment >= fromUtc)
             .Select(moment => moment.AddHours(hours))
             .GroupBy(local => new { local.Year, local.Month })
