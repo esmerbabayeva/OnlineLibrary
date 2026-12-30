@@ -90,7 +90,7 @@ public class BookRequestTests(LiberApiFactory api) : IClassFixture<LiberApiFacto
     {
         var reader = await api.RegisterAsync();
         for (var i = 0; i < BookRequest.MaxOpenPerReader; i++) await AskAsync(reader, Unique("Kitab"));
-        await HttpAssert.ProblemAsync(await reader.Client.PostAsJsonAsync(Mine, new { title = Unique("Kitab") }), 409, "request.too_many");
+        await HttpAssert.ProblemAsync(await reader.Client.PostAsJsonAsync(Mine, new { title = Unique("Kitab") }), 409, "request.limit_reached");
     }
 
     private static string Unique(string text) => $"{text} {Guid.NewGuid().ToString("N")[..8]}";

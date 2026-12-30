@@ -68,7 +68,7 @@ public static class Errors
         public static readonly Error NotFound = new("request.not_found", ErrorType.NotFound);
         public static readonly Error AlreadySent = new("request.already_sent", ErrorType.Conflict);
         public static readonly Error AlreadyAnswered = new("request.already_answered", ErrorType.Conflict);
-        public static readonly Error TooMany = new("request.too_many", ErrorType.Conflict);
+        public static readonly Error TooMany = new("request.limit_reached", ErrorType.Conflict);
     }
 
     public static class Authors
