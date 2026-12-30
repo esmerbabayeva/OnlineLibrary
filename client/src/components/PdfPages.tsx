@@ -40,6 +40,9 @@ function PageInput({ page, total, onOpen }: ControlsProps) {
   )
 }
 
+/** Sharp enough for the largest zoom without filling the memory of a phone. */
+const MAX_DRAWN_WIDTH = 3600
+
 /** Fills the width it is given and is drawn again when that width changes. */
 export function PageCanvas({ pdf, number }: { pdf: Pdf; number: number }) {
   const { t } = useTranslation()
@@ -61,10 +64,16 @@ export function PageCanvas({ pdf, number }: { pdf: Pdf; number: number }) {
 
     async function draw() {
       const page = await pdf.getPage(number)
-      if (!isCurrent || !canvas.current) return
-      const drawing = drawPage(page, canvas.current, width * Math.min(devicePixelRatio, 2))
+      if (!isCurrent) return
+      // Drawn aside first, so the page does not turn white while its size changes.
+      const sheet = document.createElement('canvas')
+      const drawing = drawPage(page, sheet, Math.min(MAX_DRAWN_WIDTH, width * Math.min(devicePixelRatio, 2)))
       stop = () => drawing.cancel()
       await drawing.promise
+      if (!isCurrent || !canvas.current) return
+      canvas.current.width = sheet.width
+      canvas.current.height = sheet.height
+      canvas.current.getContext('2d')?.drawImage(sheet, 0, 0)
     }
 
     draw().catch(() => isCurrent && setHasFailed(true))
