@@ -17,8 +17,16 @@ internal static class TestBooks
     public static string NewHash() => $"{Guid.NewGuid():N}{Guid.NewGuid():N}";
 
     /// <summary>Adds an approved book with a real PDF behind it, by default with an author and a category of its own.</summary>
-    public static async Task<Book> AddPublishedBookAsync(
-        this LiberApiFactory api, string title = "Sınaq kitabı", Guid? categoryId = null, Guid? authorId = null, string language = "az")
+    public static Task<Book> AddPublishedBookAsync(
+        this LiberApiFactory api, string title = "Sınaq kitabı", Guid? categoryId = null, Guid? authorId = null, string language = "az") =>
+        api.AddBookAsync(title, categoryId, authorId, language, null);
+
+    /// <summary>Adds a book that waits for the decision of the staff.</summary>
+    public static Task<Book> AddPendingBookAsync(this LiberApiFactory api, Guid uploaderId, Guid? authorId = null) =>
+        api.AddBookAsync("Gözləyən kitab", null, authorId, "az", uploaderId);
+
+    private static async Task<Book> AddBookAsync(
+        this LiberApiFactory api, string title, Guid? categoryId, Guid? authorId, string language, Guid? waitingFrom)
     {
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<LiberDbContext>();
@@ -33,8 +41,8 @@ internal static class TestBooks
         var key = await storage.SaveAsync(StorageFolders.Books, ".pdf", new MemoryStream(pdf), CancellationToken.None);
         var admin = await db.Users.Where(u => u.Email == LiberApiFactory.AdminEmail).Select(u => u.Id).SingleAsync();
         var book = new Book($"b-{mark}", new BookInfo($"{title} {mark}", "Təsvir", categoryId ?? category.Id, language, 1990, [authorId ?? author.Id]),
-            new PdfFile(key, pdf.Length, Convert.ToHexStringLower(SHA256.HashData(pdf)), 2), "x.webp", admin, DateTime.UtcNow);
-        book.Approve(admin, DateTime.UtcNow);
+            new PdfFile(key, pdf.Length, Convert.ToHexStringLower(SHA256.HashData(pdf)), 2), "x.webp", waitingFrom ?? admin, DateTime.UtcNow);
+        if (waitingFrom is null) book.Approve(admin, DateTime.UtcNow);
         db.Books.Add(book);
         await db.SaveChangesAsync();
         return book;

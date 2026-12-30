@@ -15,7 +15,8 @@ internal sealed class StatisticsRepository(LiberDbContext db) : IStatisticsRepos
 
     public async Task<StaffSummary> GetSummaryAsync(CancellationToken ct) => new(
         await db.Books.CountAsync(b => b.Status == BookStatus.Pending, ct),
-        await OpenReports.CountAsync(ct));
+        await OpenReports.CountAsync(ct),
+        await db.BookRequests.CountAsync(r => r.Status == BookRequestStatus.Open, ct));
 
     public async Task<LibraryTotals> GetTotalsAsync(CancellationToken ct)
     {

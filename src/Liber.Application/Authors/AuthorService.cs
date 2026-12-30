@@ -9,7 +9,9 @@ namespace Liber.Application.Authors;
 public interface IAuthorRepository
 {
     Task<PagedResult<AuthorListItem>> SearchAsync(AuthorListQuery query, bool publicOnly, CancellationToken ct);
+    Task<PagedResult<AuthorListItem>> SearchFollowedAsync(Guid userId, AuthorListQuery query, CancellationToken ct);
     Task<AuthorDto?> GetBySlugAsync(string slug, CancellationToken ct);
+    Task<bool> IsPublicAsync(Guid id, CancellationToken ct);
     Task<AuthorDto?> GetByIdAsync(Guid id, CancellationToken ct);
     Task<Author?> FindAsync(Guid id, CancellationToken ct);
     Task<bool> AllExistAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct);

@@ -6,11 +6,14 @@ using Liber.Application.Categories;
 using Liber.Application.Collections;
 using Liber.Application.Favorites;
 using Liber.Application.Files;
+using Liber.Application.Follows;
 using Liber.Application.Images;
+using Liber.Application.Notifications;
 using Liber.Application.Profile;
 using Liber.Application.Reading;
 using Liber.Application.Recommendations;
 using Liber.Application.Reports;
+using Liber.Application.Requests;
 using Liber.Application.Reviews;
 using Liber.Application.Statistics;
 using Liber.Application.Uploads;
@@ -46,6 +49,10 @@ public static class DependencyInjection
         services.AddScoped<IRecommendationService, RecommendationService>();
         services.AddScoped<ICollectionService, CollectionService>();
         services.AddScoped<IReportService, ReportService>();
+        services.AddScoped<IFollowService, FollowService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<INotificationMailer, NotificationMailer>();
+        services.AddScoped<IBookRequestService, BookRequestService>();
         services.AddScoped<IStatisticsService, StatisticsService>();
         return services;
     }

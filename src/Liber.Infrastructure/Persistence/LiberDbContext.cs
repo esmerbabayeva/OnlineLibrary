@@ -33,6 +33,10 @@ public sealed class LiberDbContext(DbContextOptions<LiberDbContext> options, Tim
     public DbSet<Collection> Collections => Set<Collection>();
     public DbSet<CollectionBook> CollectionBooks => Set<CollectionBook>();
 
+    public DbSet<AuthorFollow> AuthorFollows => Set<AuthorFollow>();
+    public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<BookRequest> BookRequests => Set<BookRequest>();
+
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         var now = clock.GetUtcNow().UtcDateTime;

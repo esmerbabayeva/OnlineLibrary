@@ -9,10 +9,17 @@ namespace Liber.Infrastructure.Persistence;
 
 internal sealed class AuthorRepository(LiberDbContext db) : IAuthorRepository
 {
-    public Task<PagedResult<AuthorListItem>> SearchAsync(AuthorListQuery query, bool publicOnly, CancellationToken ct)
+    private IQueryable<Author> PublicAuthors => db.Authors.Where(a => a.IsApproved);
+
+    public Task<PagedResult<AuthorListItem>> SearchAsync(AuthorListQuery query, bool publicOnly, CancellationToken ct) =>
+        SearchAsync(publicOnly ? PublicAuthors : db.Authors, query, publicOnly, ct);
+
+    public Task<PagedResult<AuthorListItem>> SearchFollowedAsync(Guid userId, AuthorListQuery query, CancellationToken ct) =>
+        SearchAsync(PublicAuthors.Where(a => db.AuthorFollows.Any(f => f.UserId == userId && f.AuthorId == a.Id)), query, publicOnly: true, ct);
+
+    private Task<PagedResult<AuthorListItem>> SearchAsync(IQueryable<Author> authors, AuthorListQuery query, bool publicOnly, CancellationToken ct)
     {
-        var authors = db.Authors.AsNoTracking();
-        if (publicOnly) authors = authors.Where(a => a.IsApproved);
+        authors = authors.AsNoTracking();
         foreach (var word in SearchText.Words(query.Search))
             authors = authors.Where(a => a.SearchName.Contains(word));
 
@@ -41,6 +48,8 @@ internal sealed class AuthorRepository(LiberDbContext db) : IAuthorRepository
         GetAsync(a => a.Slug == slug && a.IsApproved, db.Books.Where(Book.IsPublic), ct);
 
     public Task<AuthorDto?> GetByIdAsync(Guid id, CancellationToken ct) => GetAsync(a => a.Id == id, db.Books, ct);
+
+    public Task<bool> IsPublicAsync(Guid id, CancellationToken ct) => PublicAuthors.AnyAsync(a => a.Id == id, ct);
 
     public Task<Author?> FindAsync(Guid id, CancellationToken ct) => db.Authors.SingleOrDefaultAsync(a => a.Id == id, ct);
 

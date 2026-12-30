@@ -103,6 +103,8 @@ public sealed partial class CapturingEmailQueue : IEmailQueue
         return ValueTask.CompletedTask;
     }
 
+    public int CountTo(string email) => _sent.Count(m => m.To == email);
+
     public EmailMessage? LastTo(string email) => _sent.LastOrDefault(m => m.To == email);
 
     public (Guid User, string Token) LastResetLinkTo(string email)

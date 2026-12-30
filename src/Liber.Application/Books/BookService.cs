@@ -2,8 +2,10 @@ using Liber.Application.Authors;
 using Liber.Application.Categories;
 using Liber.Application.Common;
 using Liber.Application.Images;
+using Liber.Application.Notifications;
 using Liber.Application.Uploads;
 using Liber.Domain.Catalog;
+using Liber.Domain.Community;
 using Microsoft.Extensions.Logging;
 
 namespace Liber.Application.Books;
@@ -18,6 +20,7 @@ public interface IBookRepository
     Task<PagedResult<UploadListItem>> SearchUploadsAsync(Guid userId, UploadListQuery query, CancellationToken ct);
     Task<UploadDetails?> GetUploadAsync(Guid userId, Guid id, CancellationToken ct);
     Task<bool> IsPublicAsync(Guid id, CancellationToken ct);
+    Task<string?> GetPublicSlugAsync(Guid id, CancellationToken ct);
 
     /// <summary>True when another book that is published or waiting for review has the same file.</summary>
     Task<bool> IsPdfTakenAsync(string sha256, Guid? exceptId, CancellationToken ct);
@@ -67,6 +70,8 @@ public sealed class BookManagementService(
     IAuthorSuggestions suggestions,
     IUnitOfWork unitOfWork,
     IImageStore images,
+    INotificationRepository notifications,
+    INotificationMailer mailer,
     TimeProvider clock,
     ILogger<BookManagementService> logger) : IBookManagementService
 {
@@ -114,17 +119,24 @@ public sealed class BookManagementService(
     public Task<Result> ApproveAsync(Guid actorId, Guid id, ApproveBookRequest request, CancellationToken ct) =>
         ReviewAsync(id, request.RowVersion, async book =>
         {
-            book.Approve(actorId, clock.GetUtcNow().UtcDateTime);
-            await suggestions.ApproveAsync(book.Authors.Select(link => link.AuthorId).ToList(), ct);
+            var now = clock.GetUtcNow().UtcDateTime;
+            var authorIds = book.Authors.OrderBy(link => link.SortOrder).Select(link => link.AuthorId).ToList();
+            book.Approve(actorId, now);
+            await suggestions.ApproveAsync(authorIds, ct);
+            // The uploader hears about the approval itself.
+            foreach (var follower in (await notifications.GetFollowersAsync(authorIds, ct)).Where(f => f.UserId != book.UploadedById))
+                notifications.Add(Notification.NewBook(follower.UserId, book, follower.AuthorName, now));
             logger.LogInformation("User {ActorId} approved book {BookId}", actorId, id);
+            return Notification.BookApproved(book, now);
         }, ct);
 
     public Task<Result> RejectAsync(Guid actorId, Guid id, RejectBookRequest request, CancellationToken ct) =>
         ReviewAsync(id, request.RowVersion, book =>
         {
-            book.Reject(actorId, request.Reason.Trim(), clock.GetUtcNow().UtcDateTime);
+            var now = clock.GetUtcNow().UtcDateTime;
+            book.Reject(actorId, request.Reason.Trim(), now);
             logger.LogInformation("User {ActorId} rejected book {BookId}", actorId, id);
-            return Task.CompletedTask;
+            return Task.FromResult(Notification.BookRejected(book, now));
         }, ct);
 
     public async Task<Result> HideAsync(Guid actorId, Guid id, HideBookRequest request, CancellationToken ct)
@@ -164,15 +176,17 @@ public sealed class BookManagementService(
     }
 
     /// <summary>The version check makes sure the decision is about the very file and text that were on the reviewer's screen.</summary>
-    private async Task<Result> ReviewAsync(Guid id, byte[] rowVersion, Func<Book, Task> decide, CancellationToken ct)
+    private async Task<Result> ReviewAsync(Guid id, byte[] rowVersion, Func<Book, Task<Notification>> decide, CancellationToken ct)
     {
         var book = await repository.FindAsync(id, ct);
         if (book is null) return Errors.Books.NotFound;
         if (book.IsStale(rowVersion)) return Errors.Entities.Changed;
         if (book.Status is not BookStatus.Pending) return Errors.Books.NotPending;
 
-        await decide(book);
+        var notification = await decide(book);
+        notifications.Add(notification);
         await unitOfWork.SaveChangesAsync(ct);
+        await mailer.SendAsync(notification);
         return Result.Success();
     }
 }

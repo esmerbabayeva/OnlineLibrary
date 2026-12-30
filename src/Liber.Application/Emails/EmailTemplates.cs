@@ -1,4 +1,5 @@
 using System.Net;
+using Liber.Domain.Community;
 using Liber.Domain.Users;
 
 namespace Liber.Application.Emails;
@@ -16,6 +17,43 @@ public static class EmailTemplates
                 "Yeni şifrə təyin et", "Bunu siz istəməmisinizsə, məktuba fikir verməyin. Şifrəniz dəyişmir.");
 
         return new EmailMessage(to, text.Subject, Render(text, link));
+    }
+
+    /// <summary>The decision on a book the reader shared, or the answer to their request.</summary>
+    public static EmailMessage Answer(string to, string fullName, Notification notification, string link, string language)
+    {
+        var (title, reason) = (notification.Title, notification.Reason);
+        var isEnglish = language == Languages.English;
+        var (subject, body, button, footer) = (notification.Type, isEnglish) switch
+        {
+            (NotificationType.BookApproved, false) => ($"“{title}” artıq Liber-dədir",
+                $"Paylaşdığınız “{title}” kitabı yoxlanıldı və yayımlandı. Artıq hamı onu oxuya bilər.",
+                "Kitaba bax", "Kitab paylaşdığınız üçün təşəkkür edirik."),
+            (NotificationType.BookApproved, true) => ($"“{title}” is now on Liber",
+                $"“{title}”, the book you shared, was reviewed and published. Everyone can read it now.",
+                "Open the book", "Thank you for sharing a book."),
+            (NotificationType.BookRejected, false) => ($"“{title}” yayımlanmadı",
+                $"Paylaşdığınız “{title}” kitabı yoxlanıldı, amma yayımlanmadı. Səbəb: {reason}",
+                "Kitabı düzəlt", "Düzəliş edib kitabı yenidən göndərə bilərsiniz."),
+            (NotificationType.BookRejected, true) => ($"“{title}” was not published",
+                $"“{title}”, the book you shared, was reviewed but not published. Reason: {reason}",
+                "Correct the book", "You can correct it and send it again."),
+            (NotificationType.RequestFulfilled, false) => ($"İstədiyiniz kitab Liber-dədir: “{title}”",
+                $"“{title}” kitabını istəmişdiniz. Artıq saytda oxuya bilərsiniz.",
+                "Kitaba bax", "Bu məktub kitab sorğunuza cavabdır."),
+            (NotificationType.RequestFulfilled, true) => ($"The book you asked for is on Liber: “{title}”",
+                $"You asked for “{title}”. You can read it on the site now.",
+                "Open the book", "This email answers your book request."),
+            (NotificationType.RequestDeclined, false) => ($"“{title}” sorğunuza cavab",
+                $"“{title}” kitabını saytda yerləşdirə bilmədik. Səbəb: {reason}",
+                "Sorğularıma bax", "Bu məktub kitab sorğunuza cavabdır."),
+            (NotificationType.RequestDeclined, true) => ($"About your request for “{title}”",
+                $"We could not add “{title}” to the site. Reason: {reason}",
+                "See my requests", "This email answers your book request."),
+            _ => throw new ArgumentOutOfRangeException(nameof(notification), notification.Type, "This notification is not sent by email.")
+        };
+        // A title from the outside must not break the header of the email.
+        return new EmailMessage(to, subject.ReplaceLineEndings(" "), Render(new Text(subject, isEnglish ? $"Hello, {fullName}!" : $"Salam, {fullName}!", body, button, footer), link));
     }
 
     private static string Render(Text text, string link) => $"""

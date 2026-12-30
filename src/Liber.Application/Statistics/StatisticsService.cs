@@ -3,7 +3,7 @@ using Liber.Application.Common;
 
 namespace Liber.Application.Statistics;
 
-public sealed record StaffSummary(int PendingBooks, int OpenReports);
+public sealed record StaffSummary(int PendingBooks, int OpenReports, int OpenRequests);
 
 public sealed record LibraryTotals(
     int Books, int PendingBooks, int HiddenBooks, int Authors, int Users, int BlockedUsers, int Downloads, int Favorites, int Reviews,

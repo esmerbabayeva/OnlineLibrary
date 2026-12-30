@@ -80,6 +80,47 @@ internal sealed class UserInterestConfiguration : IEntityTypeConfiguration<UserI
     }
 }
 
+internal sealed class AuthorFollowConfiguration : IEntityTypeConfiguration<AuthorFollow>
+{
+    public void Configure(EntityTypeBuilder<AuthorFollow> builder)
+    {
+        builder.HasKey(f => new { f.UserId, f.AuthorId });
+        builder.HasOne<AppUser>().WithMany().HasForeignKey(f => f.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<Author>().WithMany().HasForeignKey(f => f.AuthorId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class NotificationConfiguration : IEntityTypeConfiguration<Notification>
+{
+    public void Configure(EntityTypeBuilder<Notification> builder)
+    {
+        builder.Property(n => n.Title).HasMaxLength(250);
+        builder.Property(n => n.BookSlug).HasMaxLength(280).IsUnicode(false);
+        builder.Property(n => n.AuthorName).HasMaxLength(150);
+        builder.Property(n => n.Reason).HasMaxLength(1000);
+        builder.HasOne<AppUser>().WithMany().HasForeignKey(n => n.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(n => new { n.UserId, n.CreatedUtc });
+        builder.HasIndex(n => n.UserId, "IX_Notifications_Unread").HasFilter("[ReadUtc] IS NULL");
+    }
+}
+
+internal sealed class BookRequestConfiguration : BaseEntityConfiguration<BookRequest>
+{
+    public override void Configure(EntityTypeBuilder<BookRequest> builder)
+    {
+        base.Configure(builder);
+        builder.Property(r => r.Title).HasMaxLength(250);
+        builder.Property(r => r.AuthorName).HasMaxLength(150);
+        builder.Property(r => r.Note).HasMaxLength(1000);
+        builder.Property(r => r.SearchKey).HasMaxLength(500);
+        builder.Property(r => r.Reason).HasMaxLength(1000);
+        builder.HasOne(r => r.Requester).WithMany().HasForeignKey(r => r.RequesterId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne(r => r.AnsweredBy).WithMany().HasForeignKey(r => r.AnsweredById).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<Book>().WithMany().HasForeignKey(r => r.BookId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(r => new { r.Status, r.CreatedUtc });
+    }
+}
+
 internal sealed class BookDownloadConfiguration : IEntityTypeConfiguration<BookDownload>
 {
     public void Configure(EntityTypeBuilder<BookDownload> builder)
