@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Liber.Api.Common;
@@ -75,16 +76,30 @@ public static class ApiServices
     private static void AddRateLimits(this IServiceCollection services) => services.AddRateLimiter(options =>
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        options.AddPolicy(RateLimits.Auth, context => PerMinute(context, "RateLimits:AuthPerMinute"));
-        options.AddPolicy(RateLimits.Uploads, context => PerMinute(context, "RateLimits:UploadsPerMinute"));
+        options.OnRejected = (rejected, _) =>
+        {
+            if (rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var wait))
+                rejected.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(wait.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+            return ValueTask.CompletedTask;
+        };
+        options.AddPolicy(RateLimits.Auth, context => Limit(context, Address(context), "RateLimits:AuthPerMinute", 10));
+        options.AddPolicy(RateLimits.Uploads, context => Limit(context, Address(context), "RateLimits:UploadsPerMinute", 10));
+        options.AddPolicy(RateLimits.Reviews, context => Limit(context, Reader(context), "RateLimits:ReviewsPerMinute", 10));
+        options.AddPolicy(RateLimits.Reports, context => Limit(context, Reader(context), "RateLimits:ReportsPerMinute", 5));
+        options.AddPolicy(RateLimits.Requests, context => Limit(context, Reader(context), "RateLimits:RequestsPerMinute", 5));
+        options.AddPolicy(RateLimits.PasswordChanges, context =>
+            Limit(context, Reader(context), "RateLimits:PasswordChangesPerQuarterHour", 5, minutes: 15));
     });
 
-    private static RateLimitPartition<string> PerMinute(HttpContext context, string setting) =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions
-            {
-                PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue(setting, 10),
-                Window = TimeSpan.FromMinutes(1)
-            });
+    private static string Address(HttpContext context) => context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+    /// <summary>Readers in one library or school share an address, so signed-in readers are counted one by one.</summary>
+    private static string Reader(HttpContext context) => context.User.FindFirst(LiberClaims.UserId)?.Value ?? Address(context);
+
+    private static RateLimitPartition<string> Limit(HttpContext context, string key, string setting, int fallback, int minutes = 1) =>
+        RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = context.RequestServices.GetRequiredService<IConfiguration>().GetValue(setting, fallback),
+            Window = TimeSpan.FromMinutes(minutes)
+        });
 }

@@ -3,6 +3,7 @@ using Liber.Application.Common;
 using Liber.Application.Reports;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Liber.Api.Controllers;
 
@@ -13,12 +14,14 @@ public sealed class ReportsController(IReportService service) : ApiController
 {
     [Authorize]
     [HttpPost("books/{id:guid}/reports")]
+    [EnableRateLimiting(RateLimits.Reports)]
     [EndpointSummary("Kitab haqqında şikayət göndər")]
     [EndpointDescription("Növlər: Copyright (müəllif hüququ), WrongInfo (səhv məlumat), BrokenFile (açılmayan fayl). Eyni növdə açıq şikayət varsa, 409 qaytarılır.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Create(Guid id, CreateReportRequest request, CancellationToken ct) =>
         ToResponse(await service.CreateAsync(CurrentUserId, id, request, ct));
 

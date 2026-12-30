@@ -5,6 +5,7 @@ using Liber.Application.Profile;
 using Liber.Application.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Liber.Api.Controllers;
 
@@ -34,10 +35,12 @@ public sealed class ProfileController(IProfileService profile, RefreshTokenCooki
         ToResponse(await profile.UpdateLanguageAsync(CurrentUserId, request, ct));
 
     [HttpPut("password")]
+    [EnableRateLimiting(RateLimits.PasswordChanges)]
     [EndpointSummary("Şifrəni dəyiş")]
     [EndpointDescription("Digər cihazlardakı sessiyaları bağlayır və bu cihaz üçün yeni token qaytarır.")]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<AuthResponse>> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
     {
         var result = await profile.ChangePasswordAsync(CurrentUserId, request, ct);
@@ -45,11 +48,13 @@ public sealed class ProfileController(IProfileService profile, RefreshTokenCooki
     }
 
     [HttpPut("avatar")]
+    [EnableRateLimiting(RateLimits.Uploads)]
     [MaxRequestSize(ImageRequestLimit)]
     [EndpointSummary("Profil şəklini yüklə")]
     [EndpointDescription("JPG, PNG və ya WebP, maksimum 5 MB.")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<UserDto>> SetAvatar([Required] IFormFile file, CancellationToken ct)
     {
         await using var stream = file.OpenReadStream();

@@ -44,6 +44,7 @@ public class PermissionTests(LiberApiFactory api) : IClassFixture<LiberApiFactor
 
         await admin.Client.PutAsJsonAsync($"{Users}/{user.Id}/blocked", new { isBlocked = true });
         Assert.Equal(HttpStatusCode.Unauthorized, (await user.Client.GetAsync("/api/v1/me")).StatusCode);
+        await HttpAssert.ProblemAsync(await user.Client.PostAsync("/api/v1/auth/refresh", null), 401, "auth.session_expired");
         var login = await api.CreateClient().PostAsJsonAsync("/api/v1/auth/login",
             new { email = user.Email, password = LiberApiFactory.Password });
         await HttpAssert.ProblemAsync(login, 403, "auth.account_blocked");

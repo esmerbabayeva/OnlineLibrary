@@ -65,7 +65,7 @@ public sealed class AuthController(IAuthService auth, ISessionService sessions, 
     [HttpPost("forgot-password")]
     [EnableRateLimiting(RateLimits.Auth)]
     [EndpointSummary("Şifrə yeniləmə linki istə")]
-    [EndpointDescription("Hesabın olub-olmadığını bildirmir, həmişə 204 qaytarır.")]
+    [EndpointDescription("Hesabın olub-olmadığını bildirmir, həmişə 204 qaytarır. Bir hesaba saatda ən çoxu 3 məktub gedir.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> ForgotPassword(ForgotPasswordRequest request, CancellationToken ct)

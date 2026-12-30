@@ -1,9 +1,11 @@
 using System.Buffers.Text;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Liber.Application.Common;
 using Liber.Application.Emails;
 using Liber.Domain.Users;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Options;
 
 namespace Liber.Application.Auth;
@@ -22,8 +24,11 @@ public sealed class AuthService(
     IUnitOfWork unitOfWork,
     IEmailQueue emails,
     IOptions<ClientOptions> client,
+    IMemoryCache cache,
     TimeProvider clock) : IAuthService
 {
+    private const int MaxResetEmailsPerHour = 3;
+
     public Task<Result<AuthSession>> RegisterAsync(RegisterRequest request, CancellationToken ct) =>
         unitOfWork.InTransactionAsync<Result<AuthSession>>(async () =>
         {
@@ -66,7 +71,7 @@ public sealed class AuthService(
     public async Task RequestPasswordResetAsync(ForgotPasswordRequest request, CancellationToken ct)
     {
         var user = await users.FindByEmailAsync(request.Email.Trim());
-        if (user is null || user.IsBlocked) return;
+        if (user is null || user.IsBlocked || !MaySendResetEmail(user.Id)) return;
 
         var token = Base64Url.EncodeToString(Encoding.UTF8.GetBytes(await users.GeneratePasswordResetTokenAsync(user)));
         var link = $"{client.Value.BaseUrl.TrimEnd('/')}/reset-password?user={user.Id}&token={token}";
@@ -91,6 +96,17 @@ public sealed class AuthService(
 
         sessions.InvalidateCache(user.Id);
         return result;
+    }
+
+    /// <summary>Requests come from anyone who knows the address, so one mailbox gets only a few emails.</summary>
+    private bool MaySendResetEmail(Guid userId)
+    {
+        var requests = cache.GetOrCreate($"reset-emails:{userId}", entry =>
+        {
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
+            return new StrongBox<int>();
+        })!;
+        return Interlocked.Increment(ref requests.Value) <= MaxResetEmailsPerHour;
     }
 
     private static bool TryDecode(string value, out string token)

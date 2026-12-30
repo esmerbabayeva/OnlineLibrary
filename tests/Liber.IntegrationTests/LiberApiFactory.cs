@@ -37,8 +37,8 @@ public sealed class LiberApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("Seed:SampleData", "false");
         builder.UseSetting("Smtp:Host", "");
         builder.UseSetting("Storage:Root", _storage);
-        builder.UseSetting("RateLimits:AuthPerMinute", "100000");
-        builder.UseSetting("RateLimits:UploadsPerMinute", "100000");
+        foreach (var limit in new[] { "AuthPerMinute", "UploadsPerMinute", "ReviewsPerMinute", "ReportsPerMinute", "RequestsPerMinute", "PasswordChangesPerQuarterHour" })
+            builder.UseSetting($"RateLimits:{limit}", "100000");
         builder.UseSetting("Serilog:MinimumLevel:Default", "Fatal");
         builder.ConfigureTestServices(services => services.AddSingleton<IEmailQueue>(Emails));
     }

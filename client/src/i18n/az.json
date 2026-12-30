@@ -194,7 +194,7 @@
     "network": "Serverlə əlaqə yoxdur. İnternet bağlantını yoxla.",
     "server_error": "Serverdə xəta baş verdi. Bir az sonra yenidən cəhd et.",
     "request_invalid": "Sorğu düzgün deyil.",
-    "request_too_many": "Çox sayda cəhd edildi. Bir dəqiqə gözlə.",
+    "request_too_many": "Çox sayda cəhd edildi. Bir az gözləyib yenidən yoxla.",
     "resource_not_found": "Axtardığın məlumat tapılmadı.",
     "auth_required": "Davam etmək üçün daxil ol.",
     "auth_forbidden": "Bu əməliyyat üçün icazən yoxdur.",

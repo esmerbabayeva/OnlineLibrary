@@ -194,7 +194,7 @@
     "network": "Cannot reach the server. Check your connection.",
     "server_error": "The server had a problem. Try again in a moment.",
     "request_invalid": "The request is not valid.",
-    "request_too_many": "Too many attempts. Wait a minute.",
+    "request_too_many": "Too many attempts. Wait a little and try again.",
     "resource_not_found": "We could not find what you were looking for.",
     "auth_required": "Log in to continue.",
     "auth_forbidden": "You do not have permission to do this.",

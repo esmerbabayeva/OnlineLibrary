@@ -3,6 +3,7 @@ using Liber.Application.Common;
 using Liber.Application.Requests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Liber.Api.Controllers;
 
@@ -28,11 +29,13 @@ public sealed class BookRequestsController(IBookRequestService requests) : ApiCo
         await requests.SearchOwnAsync(CurrentUserId, query, ct);
 
     [HttpPost("me/requests")]
+    [EnableRateLimiting(RateLimits.Requests)]
     [EndpointSummary("Saytda olmayan kitabı istə")]
     [EndpointDescription("Eyni kitab üçün açıq sorğu varsa, 409 qaytarılır. Bir oxucunun eyni anda ən çoxu 20 açıq sorğusu olur.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Create(CreateBookRequest request, CancellationToken ct) =>
         ToResponse(await requests.CreateAsync(CurrentUserId, request, ct));
 

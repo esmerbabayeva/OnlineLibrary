@@ -5,6 +5,7 @@ using Liber.Application.Favorites;
 using Liber.Application.Reviews;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Liber.Api.Controllers;
 
@@ -43,12 +44,14 @@ public sealed class ReaderBooksController(IFavoriteService favorites, IReviewSer
         ToResponse(await favorites.RemoveAsync(CurrentUserId, bookId, ct));
 
     [HttpPut("books/{bookId:guid}/review")]
+    [EnableRateLimiting(RateLimits.Reviews)]
     [EndpointSummary("Qiymət ver və rəy yaz")]
     [EndpointDescription("Bir oxucunun bir kitaba bir rəyi olur, təkrar göndərmə onu dəyişir. Mətn məcburi deyil. Menecerin gizlətdiyi rəy dəyişmir, 409 qaytarılır.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> SaveReview(Guid bookId, SaveReviewRequest request, CancellationToken ct) =>
         ToResponse(await reviews.SaveAsync(CurrentUserId, bookId, request, ct));
 

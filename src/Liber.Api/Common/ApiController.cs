@@ -39,4 +39,8 @@ public static class RateLimits
 {
     public const string Auth = "auth";
     public const string Uploads = "uploads";
+    public const string Reviews = "reviews";
+    public const string Reports = "reports";
+    public const string Requests = "requests";
+    public const string PasswordChanges = "password-changes";
 }
