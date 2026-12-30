@@ -25,6 +25,8 @@ public interface IEmailSender
 
 public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
 {
+    private const int ImplicitTlsPort = 465;
+
     public async Task SendAsync(EmailMessage message, CancellationToken ct)
     {
         var smtp = options.Value;
@@ -35,7 +37,9 @@ public sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSende
         mime.Body = new BodyBuilder { HtmlBody = message.HtmlBody }.ToMessageBody();
 
         using var client = new SmtpClient();
-        await client.ConnectAsync(smtp.Host!, smtp.Port, SecureSocketOptions.StartTls, ct);
+        // Port 465 is encrypted from the first byte, the other ports switch to encryption after the greeting.
+        var security = smtp.Port == ImplicitTlsPort ? SecureSocketOptions.SslOnConnect : SecureSocketOptions.StartTls;
+        await client.ConnectAsync(smtp.Host!, smtp.Port, security, ct);
         if (!string.IsNullOrEmpty(smtp.UserName)) await client.AuthenticateAsync(smtp.UserName, smtp.Password ?? string.Empty, ct);
         await client.SendAsync(new SendRequest(mime), ct);
         await client.DisconnectAsync(true, ct);
