@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1–4 təsdiqlənib (29.12.2026). Mərhələ 5 hazırdır, yoxlama gözləyir.
+**Status:** Mərhələ 1–5 təsdiqlənib. Mərhələ 6A hazırdır, yoxlama gözləyir.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
@@ -131,9 +131,9 @@ Tarix üç sahəyə bölünüb, çünki klassiklərin çoxunun yalnız ili məlu
 
 | Cədvəl | Əsas sahələr | Funksiya |
 | :--- | :--- | :--- |
-| UserBook | `UserId`+`BookId`, `Shelf?` (WantToRead, Reading, Finished), `LastPage?`, `LastReadUtc?`, `StartedUtc?`, `FinishedUtc?` | Oxuma davamı, siyahılar, statistika |
-| Bookmark | `UserId`, `BookId`, `Page`, `Label?` | Əlfəcin |
-| BookNote | `UserId`, `BookId`, `Page`, `Text` | Səhifə qeydi |
+| UserBook | `UserId`+`BookId`, `Shelf?` (WantToRead, Reading, Finished), `ShelvedUtc?` (hazırkı siyahıya düşdüyü vaxt, bitmiş kitabda bitmə günü), `LastPage?`, `LastReadUtc?` | Oxuma davamı, siyahılar, statistika |
+| Bookmark | `UserId`+`BookId`+`Page`, `CreatedUtc` | Əlfəcin |
+| BookNote | `UserId`, `BookId`, `Page`, `Text` | Səhifə qeydi; bir kitaba ən çox 500, silinəndə bazadan həmişəlik çıxır |
 | ReadingGoal | `UserId`+`Year`, `TargetBooks` | İllik hədəf |
 | UserInterest | `UserId`+`CategoryId` | Tövsiyələr |
 | Collection, CollectionBook | `OwnerId`, `Title`, `Description?`, `Slug`, `IsPublic`; `CollectionId`+`BookId`, `SortOrder` | Kolleksiyalar |
@@ -184,6 +184,8 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 
 **Statistika:** son 12 ay Bakı vaxtı ilə qruplaşdırılır. Endirmə sayında hər oxucu bir kitab üçün bir dəfə sayılır, onlayn oxu sayılmır.
 
+**Oxuma:** kitab açılanda "Oxuyuram" siyahısına keçir, bitmiş kitabı yenidən açmaq onu siyahıdan çıxarmır. İl və aylar Bakı vaxtı ilə sayılır. Sonradan gizlədilən kitab oxucunun illik sayından düşmür.
+
 **Populyar kitablar:** endirmə sayına, bərabər olduqda reytinqə görə.
 
 **Hesab:** bloklama, rol və şifrə dəyişikliyi bütün refresh token-ləri ləğv edir; köhnə access token də ən geci 1 dəqiqəyə keçərsiz olur. Son Admin nə bloklana, nə də rolunu itirə bilər.
@@ -212,13 +214,13 @@ Yükləndi → Gözləyir → Təsdiqləndi → (şikayət olsa) Gizlədildi ⇄
 | Interfeys | Ünvanlar |
 | :--- | :--- |
 | Ümumi | `/`, `/books`, `/books/:slug`, `/authors`, `/authors/:slug`, `/categories`, `/categories/:slug`, `/login`, `/register`, `/forgot-password`, `/reset-password`, 403, 404 |
-| İstifadəçi | `/books/:slug/read`, `/favorites`, `/upload`, `/my-uploads`, `/my-uploads/:id`, `/profile` |
+| İstifadəçi | `/books/:slug/read`, `/reading`, `/reading/statistics`, `/favorites`, `/upload`, `/my-uploads`, `/my-uploads/:id`, `/profile` |
 | Menecer | `/manager`, `/manager/pending`, `/manager/pending/:id`, `/manager/books`, `/manager/authors`, `/manager/categories`, `/manager/reviews`, `/manager/reports` |
 | Admin | `/admin` (statistika), menecerin bütün bölmələri `/admin/...` altında, `/admin/users` |
 
 Hər interfeysin öz layout-u və sidebar-ı var. Menecer və Admin eyni işi görən səhifələrdə ortaq komponentlərdən istifadə edir, kod təkrarlanmır.
 
-**Sidebar:** bağlı halda yalnız ikonlar qalır, vəziyyəti yadda saxlanır, mobildə gizlənir və düymə ilə açılır. İstifadəçi menyusu: Ana səhifə, Kitablar, Kateqoriyalar (alt menyu), Müəlliflər, Sevimlilər, Kitab yüklə, Yüklədiklərim, Profil. Menecerin əsas səhifəsində (`/manager`) gözləyən kitabların və açıq şikayətlərin sayı görünür.
+**Sidebar:** bağlı halda yalnız ikonlar qalır, vəziyyəti yadda saxlanır, mobildə gizlənir və düymə ilə açılır. İstifadəçi menyusu: Ana səhifə, Kitablar, Kateqoriyalar (alt menyu), Müəlliflər, Oxu siyahıları, Oxu statistikası, Sevimlilər, Kitab yüklə, Yüklədiklərim, Profil. Menecerin əsas səhifəsində (`/manager`) gözləyən kitabların və açıq şikayətlərin sayı görünür.
 
 **Dizayn**
 
