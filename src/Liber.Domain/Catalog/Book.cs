@@ -18,6 +18,9 @@ public sealed record PdfFile(string Key, long SizeBytes, string Sha256, int Page
 
 public sealed class Book : BaseEntity
 {
+    /// <summary>Waiting and rejected books together. Without a limit one account could fill the disk.</summary>
+    public const int MaxUnpublishedPerReader = 20;
+
     /// <summary>The only definition of what readers may see.</summary>
     public static readonly Expression<Func<Book, bool>> IsPublic =
         book => book.Status == BookStatus.Approved && !book.IsHidden;

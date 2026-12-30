@@ -35,6 +35,7 @@ public static class Errors
         public static readonly Error NotHidden = new("book.not_hidden", ErrorType.Conflict);
         public static readonly Error CoverRequired = new("book.cover_required", ErrorType.Validation);
         public static readonly Error PageInvalid = new("book.page_invalid", ErrorType.Validation);
+        public static readonly Error UploadLimitReached = new("book.upload_limit_reached", ErrorType.Conflict);
     }
 
     public static class Reviews

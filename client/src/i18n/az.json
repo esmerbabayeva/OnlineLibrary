@@ -256,6 +256,7 @@
     "book_not_published": "Yalnız saytda görünən kitabı gizlətmək olar.",
     "book_not_hidden": "Bu kitab gizlədilməyib.",
     "book_page_invalid": "Kitabda belə səhifə yoxdur.",
+    "book_upload_limit_reached": "Gözləyən və rədd edilmiş kitabların sayı 20-yə çatıb. Cavabı gözlə və ya birini sil.",
     "note_not_found": "Qeyd tapılmadı.",
     "note_too_many": "Bir kitaba ən çox 500 qeyd yazmaq olar.",
     "readingStats_range": "1 ilə 1000 arasında tam ədəd yaz.",

@@ -36,9 +36,10 @@ public sealed class UploadsController(IUploadService service) : ApiController
     [MaxRequestSize(BookRequestLimit)]
     [EnableRateLimiting(RateLimits.Uploads)]
     [EndpointSummary("Kitab yüklə")]
-    [EndpointDescription(FormHelp + "Kitab təsdiqə qədər yalnız yükləyənə, menecerə və adminə görünür. Saytda olan və ya yoxlanılan PDF ikinci dəfə qəbul edilmir, 409 qaytarılır.")]
+    [EndpointDescription(FormHelp + "Kitab təsdiqə qədər yalnız yükləyənə, menecerə və adminə görünür. Saytda olan və ya yoxlanılan PDF ikinci dəfə qəbul edilmir, 409 qaytarılır. Bir istifadəçinin gözləyən və rədd edilmiş kitabları birlikdə 20-dən çox ola bilməz.")]
     [ProducesResponseType<Guid>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status413PayloadTooLarge)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<Guid>> Create(

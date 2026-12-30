@@ -256,6 +256,7 @@
     "book_not_published": "Only a book that is visible on the site can be hidden.",
     "book_not_hidden": "This book is not hidden.",
     "book_page_invalid": "The book has no such page.",
+    "book_upload_limit_reached": "You already have 20 waiting or rejected books. Wait for an answer or delete one.",
     "note_not_found": "The note was not found.",
     "note_too_many": "A book can hold up to 500 notes.",
     "readingStats_range": "Enter a whole number from 1 to 1000.",

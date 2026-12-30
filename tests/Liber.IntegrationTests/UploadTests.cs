@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Liber.Application.Common;
+using Liber.Domain.Catalog;
 using Liber.Infrastructure.Persistence;
 using Liber.Tests;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +80,22 @@ public class UploadTests(LiberApiFactory api) : IClassFixture<LiberApiFactory>
             await HttpAssert.ProblemAsync(
                 await uploader.Client.PostAsync(Uploads, (form with { Pdf = hostile }).ToContent()), 400, "file.pdf_damaged");
 
+        await UploadAsync(uploader, form);
+    }
+
+    [Fact]
+    public async Task Reader_has_a_limited_number_of_books_waiting()
+    {
+        var (uploader, staff) = (await api.RegisterAsync(), await StaffAsync());
+        var form = await NewFormAsync(staff);
+        Guid last = default;
+        for (var i = 0; i < Book.MaxUnpublishedPerReader; i++) last = (await api.AddPendingBookAsync(uploader.Id)).Id;
+
+        await HttpAssert.ProblemAsync(await uploader.Client.PostAsync(Uploads, form.ToContent()), 409, "book.upload_limit_reached");
+        await RejectAsync(staff, last);
+        await HttpAssert.ProblemAsync(await uploader.Client.PostAsync(Uploads, form.ToContent()), 409, "book.upload_limit_reached");
+
+        Assert.Equal(HttpStatusCode.NoContent, (await uploader.Client.DeleteAsync($"{Uploads}/{last}")).StatusCode);
         await UploadAsync(uploader, form);
     }
 

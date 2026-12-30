@@ -24,6 +24,8 @@ public interface IBookRepository
 
     /// <summary>True when another book that is published or waiting for review has the same file.</summary>
     Task<bool> IsPdfTakenAsync(string sha256, Guid? exceptId, CancellationToken ct);
+    /// <summary>The books of one uploader that wait for review or were rejected.</summary>
+    Task<int> CountUnpublishedAsync(Guid uploaderId, CancellationToken ct);
     Task<int?> GetPublicPageCountAsync(Guid id, CancellationToken ct);
     Task<StoredPdf?> GetReadablePdfAsync(Guid id, Guid userId, bool isStaff, CancellationToken ct);
     Task CountDownloadAsync(Guid id, Guid userId, DateTime utcNow, CancellationToken ct);

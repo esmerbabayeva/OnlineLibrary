@@ -117,6 +117,9 @@ internal sealed class BookRepository(LiberDbContext db) : IBookRepository
     public Task<bool> IsPdfTakenAsync(string sha256, Guid? exceptId, CancellationToken ct) =>
         db.Books.AnyAsync(b => b.PdfSha256 == sha256 && b.Status != BookStatus.Rejected && b.Id != exceptId, ct);
 
+    public Task<int> CountUnpublishedAsync(Guid uploaderId, CancellationToken ct) =>
+        db.Books.CountAsync(b => b.UploadedById == uploaderId && b.Status != BookStatus.Approved, ct);
+
     public Task<int?> GetPublicPageCountAsync(Guid id, CancellationToken ct) =>
         PublicBooks.Where(b => b.Id == id).Select(b => (int?)b.PageCount).SingleOrDefaultAsync(ct);
 

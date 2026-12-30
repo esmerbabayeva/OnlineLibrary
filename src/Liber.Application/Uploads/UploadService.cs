@@ -42,6 +42,7 @@ public sealed class UploadService(
     {
         if (pdf is null) return Errors.Files.PdfRequired;
         if (cover is null) return Errors.Books.CoverRequired;
+        if (await books.CountUnpublishedAsync(userId, ct) >= Book.MaxUnpublishedPerReader) return Errors.Books.UploadLimitReached;
         if (!await categories.ExistsAsync(request.CategoryId, ct)) return Errors.Books.CategoryInvalid;
 
         var authorIds = await authors.ResolveAsync(request.Authors, [], ct);
