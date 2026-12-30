@@ -19,9 +19,22 @@ export function Shell({ variant, items, heading, sidebarFooter }: Props) {
   const closeMenu = useCallback(() => setMenuOpenedAt(null), [])
 
   useEffect(() => {
-    const target = hash && document.getElementById(hash.slice(1))
-    if (target) target.scrollIntoView()
-    else window.scrollTo(0, 0)
+    window.scrollTo(0, 0)
+    if (!hash) return
+    const showTarget = () => {
+      const target = document.getElementById(hash.slice(1))
+      target?.scrollIntoView()
+      return !!target
+    }
+    if (showTarget()) return
+    // The section may appear only after its page has loaded.
+    const observer = new MutationObserver(() => showTarget() && observer.disconnect())
+    observer.observe(document.body, { childList: true, subtree: true })
+    const giveUp = setTimeout(() => observer.disconnect(), 5000)
+    return () => {
+      clearTimeout(giveUp)
+      observer.disconnect()
+    }
   }, [pathname, hash])
 
   return (

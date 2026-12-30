@@ -29,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const startSession = useCallback((session: AuthResponse) => {
     setAccessToken(session.accessToken)
     setUser(session.user)
-  }, [])
+    // Some answers differ for a guest, for example whose collection it is.
+    void queryClient.resetQueries()
+  }, [queryClient])
 
   const logout = useCallback(async () => {
     await api('/auth/logout', { method: 'POST' })
