@@ -42,6 +42,17 @@ npm run dev --prefix client
 
 Baza, rollar və ilk admin API işə düşəndə yaradılır. SMTP qurulmayıbsa, emaillər `src/Liber.Api/App_Data/emails` qovluğuna HTML fayl kimi yazılır.
 
+### Real email göndərmək
+
+SMTP məlumatını yazıb API-ni yenidən işə sal (server STARTTLS dəstəkləməlidir, susmaya görə port 587):
+
+```powershell
+dotnet user-secrets set "Smtp:Host" "<smtp serveri>" --project src/Liber.Api
+dotnet user-secrets set "Smtp:UserName" "<istifadəçi adı>" --project src/Liber.Api
+dotnet user-secrets set "Smtp:Password" "<şifrə>" --project src/Liber.Api
+dotnet user-secrets set "Smtp:From" "<göndərən ünvan>" --project src/Liber.Api
+```
+
 ## Nümunə məlumat
 
 Baza boşdursa, API ilk dəfə işə düşəndə 30 kitab, 21 müəllif və 9 kateqoriya əlavə edir. Əsərlər və müəlliflər gerçəkdir, üz qabıqları proqramla çəkilir. PDF faylları kitabın mətni deyil, yalnız sınaq üçün qısa nümunədir. Endirmə sayları da nümunədir.

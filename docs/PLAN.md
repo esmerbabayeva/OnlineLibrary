@@ -1,6 +1,6 @@
 # Liber: baza modeli və iş planı
 
-**Status:** Mərhələ 1–6B təsdiqlənib. Mərhələ 6C hazırdır, yoxlama gözləyir.
+**Status:** Bütün mərhələlər (1–6C) təsdiqlənib.
 
 Liber PDF kitabların oxunduğu, endirildiyi və istifadəçilər tərəfindən paylaşıldığı onlayn kitabxanadır. Fiziki nüsxə, götürmə/qaytarma, rezervasiya, cərimə və stok anlayışı modeldə yoxdur.
 
