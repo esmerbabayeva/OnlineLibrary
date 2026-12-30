@@ -77,3 +77,13 @@ dotnet test
 ```
 
 İnteqrasiya testləri `localhost` SQL Server-də müvəqqəti baza yaradır və sonda silir. Başqa server üçün `LIBER_TEST_SQL` mühit dəyişənini təyin et.
+
+### Brauzer testləri
+
+Qeydiyyat, giriş, axtarış, oxuma, yükləmə, təsdiq və rədd Playwright ilə yoxlanır. Kompüterdə Google Chrome olmalıdır.
+
+```powershell
+npm run test:e2e --prefix client
+```
+
+Testlər API-ni və saytı ayrıca portlarda (5310 və 5273) və ayrıca `LiberE2E` bazası ilə özü işə salır, sonda bazanı silir. İşləyən API-yə və `LiberDb` bazasına toxunmur.
